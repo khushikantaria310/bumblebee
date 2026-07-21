@@ -1,0 +1,21 @@
+name: Bumblebee Reminder
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node index.js
+        env:
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+      - run: |
+          git config user.name "bumblebee-bot"
+          git config user.email "bot@localhost"
+          git add state.json
+          git diff --staged --quiet || git commit -m "update state"
+          git push
