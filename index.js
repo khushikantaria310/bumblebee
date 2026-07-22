@@ -57,6 +57,7 @@ async function sendWebhook(embed) {
 
 async function main() {
   try {
+    console.log("Bumblebee: checking contests...");
     const state = loadState();
     const contests = await fetchContests();
     for (const c of contests) {
@@ -73,6 +74,7 @@ async function main() {
       }
     }
     saveState(state);
+    console.log("Bumblebee: done");
   } catch (e) {
     console.error("Error:", e.message);
   }
