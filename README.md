@@ -1,3 +1,3 @@
 # Bumblebee
 
-Codeforces contest reminders via Discord webhook.
+Codeforces contest reminders + Discord bot with slash commands.
