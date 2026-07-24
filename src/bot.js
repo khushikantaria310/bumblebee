@@ -4,6 +4,7 @@ const {
 } = require("discord.js");
 const { handleRegisterModal } = require("./commands/register");
 const { handleSolved } = require("./commands/solved");
+const { handleRating } = require("./commands/rating");
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages],
@@ -31,6 +32,10 @@ const COMMANDS = [
   {
     name: "contests",
     description: "Show upcoming Codeforces contests",
+  },
+  {
+    name: "rating",
+    description: "Show your Codeforces rating",
   },
 ];
 
@@ -85,6 +90,8 @@ async function startBot() {
 
       case "solved":
         return handleSolved(interaction);
+      case "rating":
+        return handleRating(interaction);
       case "contests":
         return handleContests(interaction);
       case "help":
@@ -93,6 +100,7 @@ async function startBot() {
           .setDescription(
             "`/register` — Link your Codeforces handle\n" +
             "`/solved [@user]` — Show problems solved\n" +
+            "`/rating` — Show your Codeforces rating\n" +
             "`/contests` — Show upcoming contests\n" +
             "`/help` — This message"
           )

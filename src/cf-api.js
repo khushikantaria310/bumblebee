@@ -43,4 +43,16 @@ async function getSolvedCount(handle) {
   return solved.size;
 }
 
-module.exports = { fetchUpcoming, timeUntil, needsReminder, validateHandle, getSolvedCount };
+async function getRating(handle) {
+  const users = await fetchJson(`${API}/user.info?handles=${handle}`);
+  const u = users[0];
+  return {
+    rating: u.rating || 0,
+    maxRating: u.maxRating || 0,
+    rank: u.rank || "unrated",
+    maxRank: u.maxRank || "unrated",
+    contestCount: u.rating || 0 ? "available" : "N/A",
+  };
+}
+
+module.exports = { fetchUpcoming, timeUntil, needsReminder, validateHandle, getSolvedCount, getRating };
