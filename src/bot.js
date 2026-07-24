@@ -1,5 +1,5 @@
 const {
-  Client, GatewayIntentBits, REST, Routes, EmbedBuilder,
+  Client, GatewayIntentBits, REST, Routes, EmbedBuilder, MessageFlags,
   ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder
 } = require("discord.js");
 const { handleRegisterModal } = require("./commands/register");
@@ -73,7 +73,7 @@ async function startBot() {
       if (!isBumblebeeChannel(interaction.channelId)) {
         return interaction.reply({
           content: `Commands only work in <#${BUMBLEBEE_CHANNEL_ID}>`,
-          ephemeral: true,
+          flags: MessageFlags.Ephemeral,
         });
       }
 

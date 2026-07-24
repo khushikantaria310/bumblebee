@@ -1,11 +1,11 @@
-const { EmbedBuilder } = require("discord.js");
+const { EmbedBuilder, MessageFlags } = require("discord.js");
 const { validateHandle } = require("../cf-api");
 const { upsertUser } = require("../db");
 
 async function handleRegisterModal(interaction) {
   const handle = interaction.fields.getTextInputValue("handle");
 
-  await interaction.deferReply({ ephemeral: true });
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
   try {
     await validateHandle(handle);
