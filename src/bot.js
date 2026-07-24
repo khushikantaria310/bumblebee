@@ -1,5 +1,8 @@
-const { Client, GatewayIntentBits, REST, Routes, EmbedBuilder } = require("discord.js");
-const { handleRegister } = require("./commands/register");
+const {
+  Client, GatewayIntentBits, REST, Routes, EmbedBuilder,
+  ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder
+} = require("discord.js");
+const { handleRegisterModal } = require("./commands/register");
 const { handleSolved } = require("./commands/solved");
 
 const client = new Client({
@@ -10,12 +13,6 @@ const COMMANDS = [
   {
     name: "register",
     description: "Link your Codeforces handle",
-    options: [{
-      name: "handle",
-      description: "Your Codeforces handle",
-      type: 3,
-      required: true,
-    }],
   },
   {
     name: "solved",
@@ -56,6 +53,10 @@ async function startBot() {
   });
 
   client.on("interactionCreate", async (interaction) => {
+    if (interaction.isModalSubmit() && interaction.customId === "register_modal") {
+      return handleRegisterModal(interaction);
+    }
+
     if (!interaction.isCommand()) return;
 
     if (!isBumblebeeChannel(interaction.channelId)) {
@@ -67,7 +68,21 @@ async function startBot() {
 
     switch (interaction.commandName) {
       case "register":
-        return handleRegister(interaction);
+        const modal = new ModalBuilder()
+          .setCustomId("register_modal")
+          .setTitle("🔗 Link Codeforces Account");
+
+        const handleInput = new TextInputBuilder()
+          .setCustomId("handle")
+          .setLabel("Enter your Codeforces handle")
+          .setStyle(TextInputStyle.Short)
+          .setPlaceholder("e.g. khushikantaria")
+          .setMaxLength(24)
+          .setRequired(true);
+
+        modal.addComponents(new ActionRowBuilder().addComponents(handleInput));
+        return interaction.showModal(modal);
+
       case "solved":
         return handleSolved(interaction);
       case "contests":
@@ -76,7 +91,7 @@ async function startBot() {
         const embed = new EmbedBuilder()
           .setTitle("Bumblebee Commands")
           .setDescription(
-            "`/register <handle>` — Link your Codeforces handle\n" +
+            "`/register` — Link your Codeforces handle\n" +
             "`/solved [@user]` — Show problems solved\n" +
             "`/contests` — Show upcoming contests\n" +
             "`/help` — This message"
