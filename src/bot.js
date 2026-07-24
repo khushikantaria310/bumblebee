@@ -61,10 +61,14 @@ async function startBot() {
 
   client.on("clientReady", async () => {
     console.log(`Logged in as ${client.user.tag}`);
-    await new Promise(r => setTimeout(r, 2000));
-    await registerCommands(token, client.user.id);
-    botReady = true;
-    console.log("Bot ready for interactions");
+    try {
+      await new Promise(r => setTimeout(r, 2000));
+      await registerCommands(token, client.user.id);
+      botReady = true;
+      console.log("Bot ready for interactions");
+    } catch (e) {
+      console.error("Startup error:", e.message);
+    }
   });
 
   client.on("interactionCreate", async (interaction) => {
@@ -152,14 +156,15 @@ async function startBot() {
 }
 
 async function registerCommands(token, clientId) {
-  const rest = new REST({ version: "10" }).setToken(token);
-  const guildId = process.env.GUILD_ID;
-  if (!guildId) return;
-
-  await rest.put(Routes.applicationGuildCommands(clientId, guildId), { body: [] });
-  await new Promise(r => setTimeout(r, 1000));
-  await rest.put(Routes.applicationGuildCommands(clientId, guildId), { body: COMMANDS });
-  console.log("Slash commands registered for guild");
+  try {
+    const rest = new REST({ version: "10" }).setToken(token);
+    const guildId = process.env.GUILD_ID;
+    if (!guildId) return;
+    await rest.put(Routes.applicationGuildCommands(clientId, guildId), { body: COMMANDS });
+    console.log("Slash commands registered for guild");
+  } catch (e) {
+    console.error("Failed to register commands:", e.message);
+  }
 }
 
 async function sendReminder(channelId, contest, type) {
