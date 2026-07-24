@@ -92,7 +92,18 @@ async function startBot() {
             .setRequired(true);
 
           modal.addComponents(new ActionRowBuilder().addComponents(handleInput));
-          return interaction.showModal(modal).catch(() => {});
+          try {
+            await interaction.showModal(modal);
+          } catch (modalErr) {
+            console.error("showModal failed:", modalErr.message, modalErr.code);
+            try {
+              await interaction.reply({
+                content: "❌ Could not open registration form. Try again.",
+                flags: MessageFlags.Ephemeral,
+              });
+            } catch {}
+          }
+          return;
 
         case "solved":
           return handleSolved(interaction);
@@ -131,10 +142,9 @@ async function startBot() {
 async function registerCommands(token, clientId) {
   const rest = new REST({ version: "10" }).setToken(token);
   const guildId = process.env.GUILD_ID;
-  if (guildId) {
-    await rest.put(Routes.applicationGuildCommands(clientId, guildId), { body: COMMANDS });
-    console.log("Slash commands registered for guild");
-  }
+  if (!guildId) return;
+  await rest.put(Routes.applicationGuildCommands(clientId, guildId), { body: COMMANDS });
+  console.log("Slash commands registered for guild");
 }
 
 async function sendReminder(channelId, contest, type) {
