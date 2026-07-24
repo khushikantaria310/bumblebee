@@ -2,8 +2,8 @@ const { EmbedBuilder, MessageFlags } = require("discord.js");
 const { validateHandle } = require("../cf-api");
 const { upsertUser } = require("../db");
 
-async function handleRegisterModal(interaction) {
-  const handle = interaction.fields.getTextInputValue("handle");
+async function handleRegister(interaction) {
+  const handle = interaction.options.getString("handle");
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
@@ -26,4 +26,4 @@ async function handleRegisterModal(interaction) {
   }
 }
 
-module.exports = { handleRegisterModal };
+module.exports = { handleRegister };

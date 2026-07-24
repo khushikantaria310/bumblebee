@@ -1,8 +1,7 @@
 const {
   Client, GatewayIntentBits, REST, Routes, EmbedBuilder, MessageFlags,
-  ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder
 } = require("discord.js");
-const { handleRegisterModal } = require("./commands/register");
+const { handleRegister } = require("./commands/register");
 const { handleSolved } = require("./commands/solved");
 const { handleRating } = require("./commands/rating");
 const { handleStreak } = require("./commands/streak");
@@ -15,6 +14,12 @@ const COMMANDS = [
   {
     name: "register",
     description: "Link your Codeforces handle",
+    options: [{
+      name: "handle",
+      description: "Your Codeforces handle",
+      type: 3,
+      required: true,
+    }],
   },
   {
     name: "solved",
@@ -80,10 +85,6 @@ async function startBot() {
         return;
       }
 
-      if (interaction.isModalSubmit() && interaction.customId === "register_modal") {
-        return handleRegisterModal(interaction);
-      }
-
       if (!interaction.isCommand()) return;
 
       if (!isBumblebeeChannel(interaction.channelId)) {
@@ -95,31 +96,7 @@ async function startBot() {
 
       switch (interaction.commandName) {
         case "register":
-          const modal = new ModalBuilder()
-            .setCustomId("register_modal")
-            .setTitle("🔗 Link Codeforces Account");
-
-          const handleInput = new TextInputBuilder()
-            .setCustomId("handle")
-            .setLabel("Enter your Codeforces handle")
-            .setStyle(TextInputStyle.Short)
-            .setPlaceholder("e.g. khushikantaria")
-            .setMaxLength(24)
-            .setRequired(true);
-
-          modal.addComponents(new ActionRowBuilder().addComponents(handleInput));
-          try {
-            await interaction.showModal(modal);
-          } catch (modalErr) {
-            console.error("showModal failed:", modalErr.message, modalErr.code);
-            try {
-              await interaction.reply({
-                content: "❌ Could not open registration form. Try again.",
-                flags: MessageFlags.Ephemeral,
-              });
-            } catch {}
-          }
-          return;
+          return handleRegister(interaction);
 
         case "solved":
           return handleSolved(interaction);
@@ -133,7 +110,7 @@ async function startBot() {
           const embed = new EmbedBuilder()
             .setTitle("Bumblebee Commands")
             .setDescription(
-              "`/register` — Link your Codeforces handle\n" +
+              "`/register <handle>` — Link your Codeforces handle\n" +
               "`/solved [@user]` — Show problems solved\n" +
               "`/rating` — Show your Codeforces rating\n" +
               "`/streak` — Show your solving streak\n" +
