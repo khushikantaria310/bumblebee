@@ -59,7 +59,7 @@ async function startBot() {
     return;
   }
 
-  client.on("ready", async () => {
+  client.on("clientReady", async () => {
     console.log(`Logged in as ${client.user.tag}`);
     try {
       await new Promise(r => setTimeout(r, 2000));
