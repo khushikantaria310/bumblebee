@@ -50,6 +50,8 @@ function isBumblebeeChannel(channelId) {
   return channelId === BUMBLEBEE_CHANNEL_ID;
 }
 
+let botReady = false;
+
 async function startBot() {
   const token = process.env.BOT_TOKEN;
   if (!token) {
@@ -59,11 +61,21 @@ async function startBot() {
 
   client.on("clientReady", async () => {
     console.log(`Logged in as ${client.user.tag}`);
+    await new Promise(r => setTimeout(r, 2000));
     await registerCommands(token, client.user.id);
+    botReady = true;
+    console.log("Bot ready for interactions");
   });
 
   client.on("interactionCreate", async (interaction) => {
     try {
+      if (!botReady) {
+        if (interaction.isCommand()) {
+          return interaction.reply({ content: "Bot is still starting up... try again in a few seconds.", flags: MessageFlags.Ephemeral }).catch(() => {});
+        }
+        return;
+      }
+
       if (interaction.isModalSubmit() && interaction.customId === "register_modal") {
         return handleRegisterModal(interaction);
       }
@@ -74,7 +86,7 @@ async function startBot() {
         return interaction.reply({
           content: `Commands only work in <#${BUMBLEBEE_CHANNEL_ID}>`,
           flags: MessageFlags.Ephemeral,
-        });
+        }).catch(() => {});
       }
 
       switch (interaction.commandName) {
@@ -143,6 +155,9 @@ async function registerCommands(token, clientId) {
   const rest = new REST({ version: "10" }).setToken(token);
   const guildId = process.env.GUILD_ID;
   if (!guildId) return;
+
+  await rest.put(Routes.applicationGuildCommands(clientId, guildId), { body: [] });
+  await new Promise(r => setTimeout(r, 1000));
   await rest.put(Routes.applicationGuildCommands(clientId, guildId), { body: COMMANDS });
   console.log("Slash commands registered for guild");
 }
