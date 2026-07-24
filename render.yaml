@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: bumblebee
+    env: node
+    region: singapore
+    branch: master
+    buildCommand: npm install
+    startCommand: node src/index.js
+    plan: free
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: GUILD_ID
+        value: "1428008468757086280"
+      - key: BUMBLEBEE_CHANNEL_ID
+        value: "1529421225950974032"
+      - key: PORT
+        value: "10000"
