@@ -19,9 +19,9 @@ async function handleRegisterModal(interaction) {
       .setColor(5814783);
 
     await interaction.editReply({ embeds: [embed] });
-  } catch {
+  } catch (e) {
     await interaction.editReply({
-      content: `❌ Could not find handle **${handle}** on Codeforces. Make sure it's spelled correctly.`,
+      content: `❌ ${e.message.includes("not found") || e.message.includes("handle") ? "Handle **" + handle + "** does not exist on Codeforces." : e.message}`,
     });
   }
 }

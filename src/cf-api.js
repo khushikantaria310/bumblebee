@@ -1,11 +1,17 @@
 const API = "https://codeforces.com/api";
 
-async function fetchJson(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`CF API error: ${res.status}`);
-  const data = await res.json();
-  if (data.status !== "OK") throw new Error(`CF API error: ${data.comment}`);
-  return data.result;
+async function fetchJson(url, retries = 3) {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    const res = await fetch(url);
+    if (res.status === 503 && attempt < retries) {
+      await new Promise(r => setTimeout(r, 2000 * attempt));
+      continue;
+    }
+    const data = await res.json();
+    if (data.status !== "OK") throw new Error(data.comment || "CF API error");
+    return data.result;
+  }
+  throw new Error("CF API rate limited, try again later");
 }
 
 function getUpcomingContests(contests) {

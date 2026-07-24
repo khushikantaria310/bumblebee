@@ -57,65 +57,73 @@ async function startBot() {
     return;
   }
 
-  client.on("ready", async () => {
+  client.on("clientReady", async () => {
     console.log(`Logged in as ${client.user.tag}`);
     await registerCommands(token, client.user.id);
   });
 
   client.on("interactionCreate", async (interaction) => {
-    if (interaction.isModalSubmit() && interaction.customId === "register_modal") {
-      return handleRegisterModal(interaction);
-    }
+    try {
+      if (interaction.isModalSubmit() && interaction.customId === "register_modal") {
+        return handleRegisterModal(interaction);
+      }
 
-    if (!interaction.isCommand()) return;
+      if (!interaction.isCommand()) return;
 
-    if (!isBumblebeeChannel(interaction.channelId)) {
-      return interaction.reply({
-        content: `Commands only work in <#${BUMBLEBEE_CHANNEL_ID}>`,
-        ephemeral: true,
-      });
-    }
+      if (!isBumblebeeChannel(interaction.channelId)) {
+        return interaction.reply({
+          content: `Commands only work in <#${BUMBLEBEE_CHANNEL_ID}>`,
+          ephemeral: true,
+        });
+      }
 
-    switch (interaction.commandName) {
-      case "register":
-        const modal = new ModalBuilder()
-          .setCustomId("register_modal")
-          .setTitle("🔗 Link Codeforces Account");
+      switch (interaction.commandName) {
+        case "register":
+          const modal = new ModalBuilder()
+            .setCustomId("register_modal")
+            .setTitle("🔗 Link Codeforces Account");
 
-        const handleInput = new TextInputBuilder()
-          .setCustomId("handle")
-          .setLabel("Enter your Codeforces handle")
-          .setStyle(TextInputStyle.Short)
-          .setPlaceholder("e.g. khushikantaria")
-          .setMaxLength(24)
-          .setRequired(true);
+          const handleInput = new TextInputBuilder()
+            .setCustomId("handle")
+            .setLabel("Enter your Codeforces handle")
+            .setStyle(TextInputStyle.Short)
+            .setPlaceholder("e.g. khushikantaria")
+            .setMaxLength(24)
+            .setRequired(true);
 
-        modal.addComponents(new ActionRowBuilder().addComponents(handleInput));
-        return interaction.showModal(modal);
+          modal.addComponents(new ActionRowBuilder().addComponents(handleInput));
+          return interaction.showModal(modal).catch(() => {});
 
-      case "solved":
-        return handleSolved(interaction);
-      case "rating":
-        return handleRating(interaction);
-      case "streak":
-        return handleStreak(interaction);
-      case "contests":
-        return handleContests(interaction);
-      case "help":
-        const embed = new EmbedBuilder()
-          .setTitle("Bumblebee Commands")
-          .setDescription(
-            "`/register` — Link your Codeforces handle\n" +
-            "`/solved [@user]` — Show problems solved\n" +
-            "`/rating` — Show your Codeforces rating\n" +
-            "`/streak` — Show your solving streak\n" +
-            "`/contests` — Show upcoming contests\n" +
-            "`/help` — This message"
-          )
-          .setColor(5814783);
-        return interaction.reply({ embeds: [embed] });
+        case "solved":
+          return handleSolved(interaction);
+        case "rating":
+          return handleRating(interaction);
+        case "streak":
+          return handleStreak(interaction);
+        case "contests":
+          return handleContests(interaction);
+        case "help":
+          const embed = new EmbedBuilder()
+            .setTitle("Bumblebee Commands")
+            .setDescription(
+              "`/register` — Link your Codeforces handle\n" +
+              "`/solved [@user]` — Show problems solved\n" +
+              "`/rating` — Show your Codeforces rating\n" +
+              "`/streak` — Show your solving streak\n" +
+              "`/contests` — Show upcoming contests\n" +
+              "`/help` — This message"
+            )
+            .setColor(5814783);
+          return interaction.reply({ embeds: [embed] });
+      }
+    } catch (e) {
+      if (e.code === 10062 || e.rawError?.code === 10062) return;
+      console.error("Interaction error:", e.message);
     }
   });
+
+  client.on("error", () => {});
+  process.on("unhandledRejection", () => {});
 
   await client.login(token);
 }
