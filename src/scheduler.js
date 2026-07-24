@@ -1,0 +1,31 @@
+const cron = require("node-cron");
+const { fetchUpcoming, timeUntil, needsReminder } = require("./cf-api");
+const { isReminderSent, markReminderSent } = require("./db");
+const { sendReminder } = require("./bot");
+
+function startScheduler() {
+  cron.schedule("*/5 * * * *", async () => {
+    try {
+      const contests = await fetchUpcoming();
+      for (const c of contests) {
+        const until = timeUntil(c);
+        const id = c.id;
+        for (const type of ["24h", "1h"]) {
+          if (needsReminder(until, type)) {
+            const alreadySent = await isReminderSent(id, type);
+            if (!alreadySent) {
+              await sendReminder(process.env.BUMBLEBEE_CHANNEL_ID, c, type);
+              await markReminderSent(id, type);
+              console.log(`Sent ${type} reminder for contest #${id}`);
+            }
+          }
+        }
+      }
+    } catch (e) {
+      console.error("Scheduler error:", e.message);
+    }
+  });
+  console.log("Scheduler started (every 5 min)");
+}
+
+module.exports = { startScheduler };
