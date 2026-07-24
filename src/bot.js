@@ -6,6 +6,8 @@ const { handleRegisterModal } = require("./commands/register");
 const { handleSolved } = require("./commands/solved");
 const { handleRating } = require("./commands/rating");
 const { handleStreak } = require("./commands/streak");
+const { handleUnregister } = require("./commands/unregister");
+const { handleAdminUnregister } = require("./commands/admin-unregister");
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages],
@@ -41,6 +43,20 @@ const COMMANDS = [
   {
     name: "streak",
     description: "Show your solving streak",
+  },
+  {
+    name: "unregister",
+    description: "Unlink your Codeforces handle",
+  },
+  {
+    name: "admin-unregister",
+    description: "Force unregister a user (admin only)",
+    options: [{
+      name: "user",
+      description: "User to unregister",
+      type: 6,
+      required: true,
+    }],
   },
 ];
 
@@ -121,6 +137,10 @@ async function startBot() {
           return handleRating(interaction);
         case "streak":
           return handleStreak(interaction);
+        case "unregister":
+          return handleUnregister(interaction);
+        case "admin-unregister":
+          return handleAdminUnregister(interaction);
         case "contests":
           return handleContests(interaction);
         case "help":
@@ -128,6 +148,8 @@ async function startBot() {
             .setTitle("Bumblebee Commands")
             .setDescription(
               "`/register` — Link your Codeforces handle (opens a form)\n" +
+              "`/unregister` — Unlink your Codeforces handle\n" +
+              "`/admin-unregister @user` — Force unregister a user (admin only)\n" +
               "`/solved [@user]` — Show problems solved\n" +
               "`/rating` — Show your Codeforces rating\n" +
               "`/streak` — Show your solving streak\n" +

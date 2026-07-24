@@ -41,4 +41,12 @@ async function isReminderSent(contestId, type) {
   return !!data;
 }
 
-module.exports = { upsertUser, getUser, markReminderSent, isReminderSent };
+async function deleteUser(discordId) {
+  const { error } = await supabase
+    .from("users")
+    .delete()
+    .eq("discord_id", discordId);
+  if (error) throw error;
+}
+
+module.exports = { upsertUser, getUser, deleteUser, markReminderSent, isReminderSent };
