@@ -1,6 +1,6 @@
 require("dotenv").config();
+const { startServer } = require("./server");
+const { startBot } = require("./bot");
 
-console.log("Bumblebee starting...");
-
-// Phase 6: startBot()
-// Phase 7: startScheduler()
+startServer();
+startBot();

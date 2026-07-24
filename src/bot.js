@@ -1,0 +1,147 @@
+const { Client, GatewayIntentBits, REST, Routes, EmbedBuilder } = require("discord.js");
+const { handleRegister } = require("./commands/register");
+const { handleSolved } = require("./commands/solved");
+
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages],
+});
+
+const COMMANDS = [
+  {
+    name: "register",
+    description: "Link your Codeforces handle",
+    options: [{
+      name: "handle",
+      description: "Your Codeforces handle",
+      type: 3,
+      required: true,
+    }],
+  },
+  {
+    name: "solved",
+    description: "How many problems you've solved",
+    options: [{
+      name: "user",
+      description: "Mention a user to check",
+      type: 6,
+      required: false,
+    }],
+  },
+  {
+    name: "help",
+    description: "Show available commands",
+  },
+  {
+    name: "contests",
+    description: "Show upcoming Codeforces contests",
+  },
+];
+
+const BUMBLEBEE_CHANNEL_ID = process.env.BUMBLEBEE_CHANNEL_ID;
+
+function isBumblebeeChannel(channelId) {
+  return channelId === BUMBLEBEE_CHANNEL_ID;
+}
+
+async function startBot() {
+  const token = process.env.BOT_TOKEN;
+  if (!token) {
+    console.warn("No BOT_TOKEN set — bot not started");
+    return;
+  }
+
+  client.on("ready", async () => {
+    console.log(`Logged in as ${client.user.tag}`);
+    await registerCommands(token, client.user.id);
+  });
+
+  client.on("interactionCreate", async (interaction) => {
+    if (!interaction.isCommand()) return;
+
+    if (!isBumblebeeChannel(interaction.channelId)) {
+      return interaction.reply({
+        content: `Commands only work in <#${BUMBLEBEE_CHANNEL_ID}>`,
+        ephemeral: true,
+      });
+    }
+
+    switch (interaction.commandName) {
+      case "register":
+        return handleRegister(interaction);
+      case "solved":
+        return handleSolved(interaction);
+      case "contests":
+        return handleContests(interaction);
+      case "help":
+        const embed = new EmbedBuilder()
+          .setTitle("Bumblebee Commands")
+          .setDescription(
+            "`/register <handle>` — Link your Codeforces handle\n" +
+            "`/solved [@user]` — Show problems solved\n" +
+            "`/contests` — Show upcoming contests\n" +
+            "`/help` — This message"
+          )
+          .setColor(5814783);
+        return interaction.reply({ embeds: [embed] });
+    }
+  });
+
+  await client.login(token);
+}
+
+async function registerCommands(token, clientId) {
+  const rest = new REST({ version: "10" }).setToken(token);
+  const guildId = process.env.GUILD_ID;
+  if (guildId) {
+    await rest.put(Routes.applicationGuildCommands(clientId, guildId), { body: COMMANDS });
+    console.log("Slash commands registered for guild");
+  }
+}
+
+async function sendReminder(channelId, contest, type) {
+  const channel = client.channels.cache.get(channelId);
+  if (!channel) return;
+
+  const color = type === "24h" ? 5814783 : 15105570;
+  const embed = new EmbedBuilder()
+    .setTitle(contest.name)
+    .setURL(`https://codeforces.com/contest/${contest.id}`)
+    .setDescription(`Starts in ~${type === "24h" ? "24 hours" : "1 hour"}`)
+    .addFields(
+      { name: "Start", value: `<t:${contest.startTimeSeconds}:F>`, inline: true },
+      { name: "Duration", value: `${contest.durationSeconds / 3600}h`, inline: true },
+    )
+    .setColor(color)
+    .setFooter({ text: "Bumblebee" });
+
+  await channel.send({ content: "@everyone", embeds: [embed] });
+}
+
+async function handleContests(interaction) {
+  const { fetchUpcoming } = require("./cf-api");
+  await interaction.deferReply();
+
+  try {
+    const contests = await fetchUpcoming();
+    if (contests.length === 0) {
+      return interaction.editReply("No upcoming contests at the moment.");
+    }
+
+    const desc = contests.slice(0, 10).map((c) => {
+      const t = `<t:${c.startTimeSeconds}:F>`;
+      const d = `${c.durationSeconds / 3600}h`;
+      return `**${c.name}**\n🕐 ${t} · ⏱ ${d}`;
+    }).join("\n\n");
+
+    const embed = new EmbedBuilder()
+      .setTitle("📅 Upcoming Contests")
+      .setDescription(desc)
+      .setColor(5814783);
+
+    await interaction.editReply({ embeds: [embed] });
+  } catch {
+    await interaction.editReply("Error fetching contests from Codeforces.");
+  }
+}
+
+module.exports = { startBot, sendReminder, client };
