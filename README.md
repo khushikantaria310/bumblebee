@@ -39,4 +39,8 @@ Deploy on Render using the included `render.yaml`. Set the required environment 
 
 ## Tech Stack
 
-Node.js, Discord.js, Supabase, Express, node-cron
+- **Node.js** — JavaScript runtime for running the bot
+- **Discord.js** — Library for interacting with the Discord API (slash commands, modals, embeds)
+- **Supabase** — PostgreSQL database for storing user registrations and reminder state
+- **Express** — Health check server to keep Render free tier alive with UptimeRobot pings
+- **node-cron** — Scheduled task runner for contest reminders every 5 minutes
