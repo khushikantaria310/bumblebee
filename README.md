@@ -17,7 +17,7 @@ A Discord bot for Codeforces contest reminders and user stats.
 
 ## Setup
 
-1. Clone the repo
+1. `git clone https://github.com/khushikantaria310/bumblebee.git`
 2. `npm install`
 3. Copy `.env.example` to `.env` and fill in your values
 4. `node src/index.js`
