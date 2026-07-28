@@ -1,8 +1,38 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Bricolage_Grotesque, Hanken_Grotesk, Space_Mono, Caveat, Fraunces } from "next/font/google";
 import "./globals.css";
+import Clouds from "@/components/clouds";
+import Nav from "@/components/nav";
 
-const inter = Inter({ subsets: ["latin"] });
+const display = Bricolage_Grotesque({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--display",
+});
+
+const body = Hanken_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--body",
+});
+
+const mono = Space_Mono({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--mono",
+});
+
+const hand = Caveat({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--hand",
+});
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--fraunces",
+});
 
 export const metadata: Metadata = {
   title: "Bumblebee — Codeforces Contest Reminders",
@@ -16,8 +46,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full">
-      <body className={`${inter.className} min-h-screen flex flex-col`}>
-        {children}
+      <body
+        className={`${display.variable} ${body.variable} ${mono.variable} ${hand.variable} ${fraunces.variable} min-h-screen flex flex-col`}
+      >
+        <div className="grain" />
+        <Clouds />
+        <Nav />
+        <main className="flex-1" style={{ paddingTop: "116px" }}>
+          {children}
+        </main>
       </body>
     </html>
   );
