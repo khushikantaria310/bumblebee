@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-sky-start: #3E97E2;
+  --color-sky-end: #ACD8F4;
+  --color-amber: #F5A623;
+  --color-amber-dark: #D97706;
+  --color-dark-text: #14202B;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: linear-gradient(180deg, #3E97E2 0%, #ACD8F4 100%);
+  min-height: 100vh;
+  color: #14202B;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
