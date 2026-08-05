@@ -188,22 +188,6 @@ body {
   align-items: center;
 }
 
-.status-pill {
-  padding: 18px 30px;
-  gap: 14px;
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.status-pill .dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #27c06b;
-  box-shadow: 0 0 0 4px #27c06b25;
-  animation: pulse 2.4s infinite;
-}
-
 .nav-pill {
   padding: 12px 12px 12px 32px;
   gap: 6px;
@@ -402,27 +386,6 @@ body {
   font-size: 1.05em;
   display: inline-block;
   font-variation-settings: "opsz" 144, "WONK" 1;
-}
-
-.hero .avail {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  margin-bottom: 26px;
-}
-
-.hero .avail .dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #27c06b;
-  box-shadow: 0 0 0 3px #27c06b22;
 }
 
 .hero .tagline {

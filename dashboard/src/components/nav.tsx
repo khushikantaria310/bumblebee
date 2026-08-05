@@ -27,11 +27,6 @@ export default function Nav() {
       </div>
 
       <div className="topbar">
-        <div className="status-pill pill">
-          <span className="dot" />
-          available for projects
-        </div>
-
         <div className="nav-pill pill">
           {links.map((link) => {
             const isActive = pathname === link.href

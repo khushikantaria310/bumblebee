@@ -15,11 +15,6 @@ export default function Home() {
         </h1>
       </div>
 
-      <div className="avail">
-        <span className="dot" />
-        available for projects
-      </div>
-
       <p className="tagline">
         we don&apos;t do forgettable <span className="ser">✦</span>
         <br />
