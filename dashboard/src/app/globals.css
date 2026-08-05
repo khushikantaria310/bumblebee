@@ -280,36 +280,40 @@ body {
 .hero .clock {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 18px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   color: var(--ink);
   background: rgba(255, 255, 255, 0.6);
   backdrop-filter: blur(10px);
   border: 1px solid var(--line-2);
-  padding: 7px 8px 7px 14px;
+  padding: 14px 18px 14px 24px;
   border-radius: 999px;
-  margin-bottom: 28px;
+  margin-bottom: 32px;
   box-shadow: 0 12px 30px -18px rgba(20, 32, 43, 0.55);
 }
 
 .hero .clock .cdot {
-  width: 7px;
-  height: 7px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--brand);
-  box-shadow: 0 0 0 4px rgba(240, 83, 28, 0.16);
+  box-shadow: 0 0 0 5px rgba(240, 83, 28, 0.16);
   animation: pulse 2.4s infinite;
 }
 
 .hero .clock .cz {
-  color: var(--ink-faint);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  color: var(--ink);
+  font-size: 16px;
+  letter-spacing: 0.08em;
   border-left: 1px solid var(--line-2);
-  padding: 0 8px 0 10px;
+  padding: 0 8px 0 14px;
+  max-width: 60vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .hero .we {

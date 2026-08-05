@@ -1,11 +1,9 @@
+import LiveClock from "@/components/live-clock"
+
 export default function Home() {
   return (
     <div className="hero">
-      <div className="clock">
-        <span className="cdot" />
-        LIVE &middot; 00:00:00 --
-        <span className="cz">CODEFORCES</span>
-      </div>
+      <LiveClock />
 
       <p className="we">Hey there, we are</p>
 
