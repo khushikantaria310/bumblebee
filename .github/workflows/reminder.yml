@@ -8,16 +8,11 @@ on:
 jobs:
   remind:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
-      - run: node index.js
+      - run: npm install
+      - run: node src/remind.js
         env:
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
-      - run: |
-          git config user.name "bumblebee-bot"
-          git config user.email "bot@localhost"
-          git add state.json
-          git diff --staged --quiet || git commit -m "update state"
-          git push
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
