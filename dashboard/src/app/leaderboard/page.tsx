@@ -1,7 +1,8 @@
 "use client"
 
-import { useEffect, useState, useMemo } from "react"
-import { Search, Trophy, Medal, Award } from "lucide-react"
+import { Fragment, useEffect, useState, useMemo } from "react"
+import { Search, Trophy, Medal, Award, ExternalLink } from "lucide-react"
+import RatingChart from "@/components/rating-chart"
 import type { LeaderboardEntry } from "@/lib/types"
 
 function ratingColor(rating: number) {
@@ -22,8 +23,6 @@ function ratingBar(rating: number) {
   )
 }
 
-const ownerHandle = "khushikantaria310"
-
 function rankIcon(i: number) {
   if (i === 0) return <Trophy size={20} strokeWidth={2} />
   if (i === 1) return <Medal size={20} strokeWidth={2} />
@@ -35,6 +34,7 @@ export default function LeaderboardPage() {
   const [entries, setEntries] = useState<LeaderboardEntry[]>([])
   const [query, setQuery] = useState("")
   const [loading, setLoading] = useState(true)
+  const [expanded, setExpanded] = useState<string | null>(null)
 
   useEffect(() => {
     fetch("/api/leaderboard")
@@ -99,9 +99,11 @@ export default function LeaderboardPage() {
                 const rankClass =
                   i === 0 ? "top1" : i === 1 ? "top2" : i === 2 ? "top3" : ""
                 const icon = rankIcon(i)
+                const isExpanded = expanded === entry.discord_id
                 return (
+                  <Fragment key={entry.discord_id}>
                   <tr
-                    key={entry.discord_id}
+                    className={isExpanded ? "lb-expanded-row" : ""}
                     style={{ animationDelay: `${i * 0.06}s` }}
                   >
                     <td className={`lb-rank ${rankClass}`}>
@@ -111,9 +113,24 @@ export default function LeaderboardPage() {
                       </span>
                     </td>
                     <td className="lb-handle">
-                      {entry.cf_handle === ownerHandle
-                        ? `${entry.cf_handle}`
-                        : entry.cf_handle}
+                      <button
+                        className="lb-handle-btn"
+                        onClick={() =>
+                          setExpanded(isExpanded ? null : entry.discord_id)
+                        }
+                        aria-expanded={isExpanded}
+                      >
+                        {entry.cf_handle}
+                      </button>
+                      <a
+                        href={`https://codeforces.com/profile/${entry.cf_handle}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="lb-external"
+                        aria-label={`Open ${entry.cf_handle} on Codeforces`}
+                      >
+                        <ExternalLink size={16} strokeWidth={2} />
+                      </a>
                     </td>
                     <td>
                       <div className="lb-rating-bar-wrap">
@@ -134,6 +151,13 @@ export default function LeaderboardPage() {
                       )}
                     </td>
                   </tr>
+                  {isExpanded && (
+                    <tr className="lb-chart-row">
+                      <td colSpan={5}>
+                        <RatingChart key={entry.cf_handle} handle={entry.cf_handle} />
+                      </td>                    </tr>
+                  )}
+                  </Fragment>
                 )
               })}
             </tbody>
