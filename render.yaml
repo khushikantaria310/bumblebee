@@ -20,3 +20,20 @@ services:
         value: "1529421225950974032"
       - key: PORT
         value: "10000"
+
+  - type: cron
+    name: bumblebee-reminder
+    env: node
+    region: singapore
+    branch: master
+    schedule: "*/5 * * * *"
+    buildCommand: npm install
+    startCommand: node src/remind.js
+    plan: free
+    envVars:
+      - key: WEBHOOK_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
