@@ -23,8 +23,8 @@ function timeUntil(contest) {
 }
 
 function needsReminder(until, type) {
-  if (type === "24h") return 86400 <= until && until < 86700;
-  if (type === "1h") return 3600 <= until && until < 3900;
+  if (type === "24h") return 86400 <= until && until < 87000;
+  if (type === "1h") return 3600 <= until && until < 4200;
   return false;
 }
 

@@ -36,10 +36,10 @@ function formatReminder(contest, type) {
   return lines.join("\n");
 }
 
-async function main() {
+async function runReminders() {
   if (!WEBHOOK_URL) {
     console.warn("WEBHOOK_URL not set — exiting without sending.");
-    return;
+    return 0;
   }
 
   const contests = await fetchUpcoming();
@@ -61,9 +61,14 @@ async function main() {
   }
 
   console.log(`Done. Sent ${sent} reminder(s).`);
+  return sent;
 }
 
-main().catch((e) => {
-  console.error("Reminder error:", e.message);
-  process.exit(1);
-});
+module.exports = { runReminders };
+
+if (require.main === module) {
+  runReminders().catch((e) => {
+    console.error("Reminder error:", e.message);
+    process.exit(1);
+  });
+}
