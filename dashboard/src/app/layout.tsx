@@ -52,7 +52,7 @@ export default function RootLayout({
         <div className="grain" />
         <Clouds />
         <Nav />
-        <main className="flex-1" style={{ paddingTop: "144px" }}>
+        <main className="flex-1 main-shell">
           {children}
         </main>
       </body>

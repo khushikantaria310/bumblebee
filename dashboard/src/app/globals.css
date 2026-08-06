@@ -162,6 +162,10 @@ body {
 }
 
 /* Topbar / Nav */
+.main-shell {
+  padding-top: 144px;
+}
+
 .topbar {
   position: fixed;
   top: 70px;
@@ -539,6 +543,11 @@ body {
   border-collapse: collapse;
 }
 
+.lb-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .lb-table th {
   text-align: left;
   font-family: var(--mono);
@@ -877,4 +886,254 @@ body {
   padding: 80px 20px;
   font-size: 16px;
   color: var(--ink-soft);
+}
+
+/* Responsive: tablets / small laptops */
+@media (max-width: 900px) {
+  .main-shell {
+    padding-top: 110px;
+  }
+
+  .topbar {
+    top: 58px;
+    padding: 0 18px;
+  }
+
+  .ruler {
+    height: 46px;
+  }
+
+  .ruler .r-logo {
+    padding: 0 18px;
+    font-size: 16px;
+  }
+
+  .ruler .r-logo b {
+    width: 18px;
+    height: 18px;
+  }
+
+  .nav-pill a {
+    font-size: 17px;
+    padding: 10px 16px;
+  }
+
+  .mail-pill {
+    padding: 12px 18px;
+    font-size: 15px;
+  }
+
+  .page-section,
+  .ct-page {
+    padding: 120px 18px 40px;
+  }
+
+  .hero {
+    padding: 110px 0 40px;
+  }
+}
+
+/* Responsive: phones */
+@media (max-width: 640px) {
+  .main-shell {
+    padding-top: 84px;
+  }
+
+  .ruler {
+    height: 40px;
+  }
+
+  .ruler .r-logo {
+    gap: 8px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  .ruler .r-logo b {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ruler .r-zoom {
+    display: none;
+  }
+
+  .topbar {
+    top: 48px;
+    padding: 0 10px;
+  }
+
+  .nav-pill {
+    padding: 6px 6px 6px 14px;
+    gap: 2px;
+  }
+
+  .nav-pill a {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+
+  .nav-pill .cta {
+    padding: 8px 12px;
+  }
+
+  .mail-pill {
+    padding: 10px 14px;
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .mail-pill .gh-text {
+    display: none;
+  }
+
+  .hero {
+    padding: 96px 0 32px;
+  }
+
+  .hero .clock {
+    gap: 8px;
+    font-size: 13px;
+    padding: 10px 12px 10px 16px;
+    margin-bottom: 24px;
+    max-width: 92vw;
+  }
+
+  .hero .clock .cdot {
+    width: 8px;
+    height: 8px;
+  }
+
+  .hero .clock .cz {
+    font-size: 11px;
+    padding: 0 4px 0 8px;
+    max-width: 46vw;
+  }
+
+  .hero .we {
+    font-size: 20px;
+  }
+
+  .wordmark {
+    font-size: clamp(34px, 12vw, 156px);
+    padding: 8px 12px;
+  }
+
+  .hero .tagline {
+    font-size: 15px;
+    margin: 36px auto 24px;
+  }
+
+  .hero-actions {
+    gap: 10px;
+  }
+
+  .btn {
+    font-size: 14px;
+    padding: 12px 18px;
+  }
+
+  .page-section,
+  .ct-page {
+    padding: 96px 12px 32px;
+  }
+
+  .lb-header {
+    margin-bottom: 20px;
+  }
+
+  .lb-header p {
+    font-size: 15px;
+  }
+
+  .lb-search {
+    gap: 10px;
+    padding: 16px 16px;
+  }
+
+  .lb-search input {
+    font-size: 15px;
+  }
+
+  .lb-search svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .lb-table {
+    min-width: 640px;
+  }
+
+  .lb-table th {
+    font-size: 13px;
+    padding: 14px 16px;
+  }
+
+  .lb-table td {
+    font-size: 16px;
+    padding: 16px;
+  }
+
+  .lb-rank {
+    font-size: 16px;
+    width: 48px;
+  }
+
+  .lb-handle {
+    font-size: 18px;
+  }
+
+  .lb-rating {
+    font-size: 18px;
+  }
+
+  .lb-trophy svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .lb-rank-tag {
+    font-size: 13px;
+    padding: 5px 10px;
+  }
+
+  .ct-header {
+    margin-bottom: 20px;
+  }
+
+  .ct-header p {
+    font-size: 15px;
+  }
+
+  .ct-section h3 {
+    font-size: 22px;
+  }
+
+  .ct-card {
+    padding: 16px 16px;
+  }
+
+  .ct-card-top {
+    gap: 10px;
+  }
+
+  .ct-name {
+    font-size: 16px;
+  }
+
+  .ct-card-bottom {
+    gap: 12px;
+  }
+
+  .ct-stat {
+    font-size: 12px;
+  }
+
+  .ct-countdown {
+    font-size: 15px;
+  }
+
+  .ct-past-name {
+    font-size: 15px;
+  }
 }

@@ -83,6 +83,7 @@ export default function LeaderboardPage() {
               : "No users registered yet"}
           </div>
         ) : (
+          <div className="lb-scroll">
           <table className="lb-table">
             <thead>
               <tr>
@@ -137,6 +138,7 @@ export default function LeaderboardPage() {
               })}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </div>
