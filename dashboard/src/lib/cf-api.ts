@@ -1,4 +1,4 @@
-import type { CfUser, CfContest } from "./types"
+import type { CfUser, CfContest, RatingChange } from "./types"
 
 const CF_BASE = "https://codeforces.com/api"
 
@@ -42,4 +42,17 @@ export async function fetchPastContests(
   return contests
     .filter((c) => c.phase === "FINISHED")
     .slice(0, limit)
+}
+
+export async function fetchRatingHistory(
+  handle: string
+): Promise<RatingChange[]> {
+  const res = await fetch(
+    `${CF_BASE}/user.rating?handle=${encodeURIComponent(handle)}`,
+    { next: { revalidate: 300 } }
+  )
+  if (!res.ok) return []
+  const json = await res.json()
+  if (json.status !== "OK") return []
+  return json.result as RatingChange[]
 }
