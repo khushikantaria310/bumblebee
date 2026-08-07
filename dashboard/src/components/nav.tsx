@@ -2,7 +2,6 @@
 
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import BeeSprite from '@/components/bee-sprite'
 
 const links = [
   { href: '/', label: 'Home' },
@@ -17,7 +16,7 @@ export default function Nav() {
     <>
       <div className="ruler">
         <div className="r-logo">
-          <b id="nav-bee"><BeeSprite /></b>
+          <b id="nav-bee" />
           BUMBLEBEE
         </div>
         <div className="ticks" />

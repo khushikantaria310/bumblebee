@@ -9,7 +9,7 @@ export default function Home() {
       <p className="we">Hey there, we are</p>
 
       <div className="wordmark-wrap">
-        <h1 className="wordmark" id="bee-landing">BUMBLEBEE</h1>
+        <h1 className="wordmark" id="bee-landing"><span className="wm-dark">BUMBLE</span><span className="wm-brand">BEE</span></h1>
       </div>
 
       <p className="tagline">

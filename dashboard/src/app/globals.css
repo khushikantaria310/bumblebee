@@ -132,17 +132,12 @@ body {
 .ruler .r-logo b {
   width: 26px;
   height: 26px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-
-.ruler .r-logo b .bee-sprite {
-  width: 100%;
-  height: 100%;
   display: block;
+  flex: none;
+  background: url('/bee.png') no-repeat center / contain;
   filter: drop-shadow(0 3px 5px rgba(20, 32, 43, 0.28));
+  opacity: 1;
+  transition: opacity 0.3s ease;
 }
 
 .ruler .ticks {
@@ -353,11 +348,15 @@ body {
   font-size: clamp(54px, 12vw, 156px);
   padding: 10px 24px;
   position: relative;
-  color: transparent;
-  background: linear-gradient(90deg, #14202B 0%, #14202B 70%, #C4943A 70%, #C4943A 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--ink);
+}
+
+.wordmark .wm-dark {
+  color: var(--ink);
+}
+
+.wordmark .wm-brand {
+  color: var(--brand);
 }
 
 .wordmark .lho {
@@ -1376,31 +1375,10 @@ body {
   will-change: transform;
 }
 
-.flying-bee .bee-sprite {
+.flying-bee img {
   width: 100%;
   height: 100%;
   display: block;
-}
-
-.bee-wing {
-  transform-origin: 52px 44px;
-  animation: bee-flap 0.12s linear infinite;
-}
-
-.bee-wing-back {
-  animation-delay: -0.02s;
-}
-
-.bee-wing-front {
-  animation-delay: -0.05s;
-}
-
-@keyframes bee-flap {
-  0%,
-  100% {
-    transform: rotate(8deg);
-  }
-  50% {
-    transform: rotate(-56deg);
-  }
+  object-fit: contain;
+  pointer-events: none;
 }

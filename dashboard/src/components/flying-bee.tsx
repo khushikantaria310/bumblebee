@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import BeeSprite from "@/components/bee-sprite"
 
 const BEE_SIZE = 60
 const NAV_SCALE = 26 / 60
@@ -100,13 +99,19 @@ export default function FlyingBee() {
 
     const start = async () => {
       const pos0 = navPos()
-      nav.style.visibility = "hidden"
       setShow(true)
       await waitForEl()
       const el = beeRef.current
       if (!el) return
-      el.style.opacity = "1"
+      el.style.transition = "none"
       place(pos0, 0, 0, "", NAV_SCALE)
+      nav.style.transition = "opacity 300ms ease"
+      el.style.transition = "opacity 300ms ease"
+      nav.style.opacity = "0"
+      el.style.opacity = "1"
+      await delay(320)
+      nav.style.transition = ""
+      el.style.transition = ""
 
       let pos = pos0
 
@@ -185,10 +190,17 @@ export default function FlyingBee() {
         pos = home
         await delay(620)
 
-        bob(home, NAV_SCALE, 1.5)
+        const h = beeRef.current
+        if (h) h.style.transition = "opacity 300ms ease"
+        nav.style.transition = "opacity 300ms ease"
+        if (h) h.style.opacity = "0"
+        nav.style.opacity = "1"
         await delay(NAV_PARK_MS)
-        if (bobId) clearInterval(bobId)
-        bobId = null
+        nav.style.opacity = "0"
+        if (h) h.style.opacity = "1"
+        await delay(320)
+        if (h) h.style.transition = ""
+        nav.style.transition = ""
       }
     }
 
@@ -198,7 +210,10 @@ export default function FlyingBee() {
       alive = false
       if (bobId) clearInterval(bobId)
       const n = document.getElementById("nav-bee")
-      if (n) n.style.visibility = ""
+      if (n) {
+        n.style.opacity = "1"
+        n.style.transition = ""
+      }
     }
   }, [])
 
@@ -207,7 +222,7 @@ export default function FlyingBee() {
   return (
     <div className="flying-bee-layer" aria-hidden="true">
       <div ref={beeRef} className="flying-bee">
-        <BeeSprite />
+        <img src="/bee.png" alt="" draggable={false} />
       </div>
     </div>
   )
