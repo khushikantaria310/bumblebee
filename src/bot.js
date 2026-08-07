@@ -61,6 +61,9 @@ const COMMANDS = [
 ];
 
 const BUMBLEBEE_CHANNEL_ID = process.env.BUMBLEBEE_CHANNEL_ID;
+if (!BUMBLEBEE_CHANNEL_ID) {
+  console.warn("BUMBLEBEE_CHANNEL_ID not set — bot will refuse commands in all channels");
+}
 
 function isBumblebeeChannel(channelId) {
   return channelId === BUMBLEBEE_CHANNEL_ID;
@@ -106,10 +109,10 @@ async function startBot() {
       if (!interaction.isCommand()) return;
 
       if (!isBumblebeeChannel(interaction.channelId)) {
-        return interaction.reply({
-          content: `Commands only work in <#${BUMBLEBEE_CHANNEL_ID}>`,
-          flags: MessageFlags.Ephemeral,
-        }).catch(() => {});
+        const content = BUMBLEBEE_CHANNEL_ID
+          ? `Commands only work in <#${BUMBLEBEE_CHANNEL_ID}>`
+          : "Bot not configured yet — tell an admin to set BUMBLEBEE_CHANNEL_ID.";
+        return interaction.reply({ content, flags: MessageFlags.Ephemeral }).catch(() => {});
       }
 
       switch (interaction.commandName) {
