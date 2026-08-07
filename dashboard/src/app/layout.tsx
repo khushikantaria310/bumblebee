@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Hanken_Grotesk, Space_Mono, Caveat, Fraunces } from "next/font/google";
+import { Bricolage_Grotesque, Hanken_Grotesk, Space_Mono, Caveat, Fraunces, Fredoka } from "next/font/google";
 import "./globals.css";
 import Clouds from "@/components/clouds";
 import Nav from "@/components/nav";
@@ -34,6 +34,12 @@ const fraunces = Fraunces({
   variable: "--fraunces",
 });
 
+const fredoka = Fredoka({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--fredoka",
+});
+
 export const metadata: Metadata = {
   title: "Bumblebee — Codeforces Contest Reminders",
   description: "Track Codeforces contests, ratings, and leaderboards",
@@ -47,7 +53,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full">
       <body
-        className={`${display.variable} ${body.variable} ${mono.variable} ${hand.variable} ${fraunces.variable} min-h-screen flex flex-col`}
+        className={`${display.variable} ${body.variable} ${mono.variable} ${hand.variable} ${fraunces.variable} ${fredoka.variable} min-h-screen flex flex-col`}
       >
         <div className="grain" />
         <Clouds />

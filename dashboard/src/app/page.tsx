@@ -1,4 +1,5 @@
 import LiveClock from "@/components/live-clock"
+import FlyingBee from "@/components/flying-bee"
 
 export default function Home() {
   return (
@@ -8,9 +9,7 @@ export default function Home() {
       <p className="we">Hey there, we are</p>
 
       <div className="wordmark-wrap">
-        <h1 className="wordmark">
-          <span className="bumble">BUMBLE</span><span className="mustard">BEE</span>
-        </h1>
+        <h1 className="wordmark" id="bee-landing">BUMBLEBEE</h1>
       </div>
 
       <p className="tagline">
@@ -30,6 +29,8 @@ export default function Home() {
           Upcoming Contests
         </a>
       </div>
+
+      <FlyingBee />
     </div>
   )
 }

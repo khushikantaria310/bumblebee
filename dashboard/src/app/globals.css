@@ -6,14 +6,15 @@
   --ink: #14202B;
   --ink-soft: #4A6173;
   --ink-faint: #8AA6B8;
-  --brand: #F0531C;
-  --brand-deep: #D2410E;
+  --brand: #C9A227;
+  --brand-deep: #A8871E;
   --tool: #0D99FF;
   --line: #14202b12;
   --line-2: #14202b22;
   --soft: #F1F6FA;
   --sh: 0 20px 50px -32px rgba(20, 19, 16, 0.32);
   --mono: "Space Mono", ui-monospace, monospace;
+  --fredoka: "Fredoka", sans-serif;
   --display: "Bricolage Grotesque", sans-serif;
   --body: "Hanken Grotesk", system-ui, sans-serif;
   --hand: "Shantell Sans", cursive;
@@ -25,8 +26,8 @@
   --color-ink: #14202B;
   --color-ink-soft: #4A6173;
   --color-ink-faint: #8AA6B8;
-  --color-brand: #F0531C;
-  --color-brand-deep: #D2410E;
+  --color-brand: #C9A227;
+  --color-brand-deep: #A8871E;
   --color-tool: #0D99FF;
   --color-soft: #F1F6FA;
   --font-sans: var(--body);
@@ -120,19 +121,28 @@ body {
   align-items: center;
   gap: 14px;
   padding: 0 26px;
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-family: var(--fredoka);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
   border-right: 1px solid var(--line-2);
   white-space: nowrap;
 }
 
 .ruler .r-logo b {
-  width: 24px;
-  height: 24px;
-  background: var(--brand);
-  border-radius: 3px;
-  display: inline-block;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.ruler .r-logo b .bee-sprite {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 3px 5px rgba(20, 32, 43, 0.28));
 }
 
 .ruler .ticks {
@@ -304,7 +314,7 @@ body {
   height: 10px;
   border-radius: 50%;
   background: var(--brand);
-  box-shadow: 0 0 0 5px rgba(240, 83, 28, 0.16);
+  box-shadow: 0 0 0 5px rgba(201, 162, 39, 0.16);
   animation: pulse 2.4s infinite;
 }
 
@@ -335,15 +345,19 @@ body {
 }
 
 .wordmark {
-  font-family: "Fraunces", var(--display), serif;
-  font-weight: 420;
+  font-family: var(--fredoka);
+  font-weight: 600;
   line-height: 1.05;
-  letter-spacing: 0.03em;
-  word-spacing: 0.05em;
+  letter-spacing: 0.02em;
+  word-spacing: 0;
   font-size: clamp(54px, 12vw, 156px);
   padding: 10px 24px;
   position: relative;
-  color: var(--ink);
+  color: transparent;
+  background: linear-gradient(90deg, #14202B 0%, #14202B 70%, #C4943A 70%, #C4943A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .wordmark .lho {
@@ -378,14 +392,6 @@ body {
 
 .wordmark .lor {
   color: var(--brand);
-}
-
-.wordmark .bumble {
-  color: #14202B;
-}
-
-.wordmark .mustard {
-  color: #C4943A;
 }
 
 .wordmark .o {
@@ -1023,7 +1029,7 @@ body {
   letter-spacing: 0.08em;
   padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(240, 83, 28, 0.1);
+  background: rgba(201, 162, 39, 0.1);
   color: var(--brand);
   white-space: nowrap;
   flex-shrink: 0;
@@ -1349,5 +1355,52 @@ body {
 
   .ct-past-name {
     font-size: 15px;
+  }
+}
+
+.flying-bee-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+}
+
+.flying-bee {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 60px;
+  height: 60px;
+  opacity: 0;
+  filter: drop-shadow(0 14px 16px rgba(20, 32, 43, 0.4));
+  will-change: transform;
+}
+
+.flying-bee .bee-sprite {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bee-wing {
+  transform-origin: 52px 44px;
+  animation: bee-flap 0.12s linear infinite;
+}
+
+.bee-wing-back {
+  animation-delay: -0.02s;
+}
+
+.bee-wing-front {
+  animation-delay: -0.05s;
+}
+
+@keyframes bee-flap {
+  0%,
+  100% {
+    transform: rotate(8deg);
+  }
+  50% {
+    transform: rotate(-56deg);
   }
 }
