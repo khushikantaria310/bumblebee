@@ -17,9 +17,17 @@ export default function Nav() {
       <div className="ruler">
         <div className="r-logo">
           <b id="nav-bee" />
-          BUMBLEBEE
+          bumblebee
         </div>
-        <div className="ticks" />
+        <div className="ticks">
+          <div className="ticker-track">
+            {[1, 2].map((i) => (
+              <span key={i} className="ticker-line">
+                solve one more than yesterday ✦ one AC at a time ✦ the streak is watching ✦ submitted ≠ solved until it's accepted ✦ debugging is just problem solving with the lights on ✦
+              </span>
+            ))}
+          </div>
+        </div>
         <div className="r-zoom">
           100%
           <span className="dot" />
