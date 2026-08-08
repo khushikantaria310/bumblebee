@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react"
 
-const BEE_SIZE = 60
-const NAV_SCALE = 26 / 60
+const BEE_SIZE = 80
+const NAV_SCALE = 36 / 80
 const PAD = 48
-const PARK_MS = 14000
-const NAV_PARK_MS = 9000
+const PARK_MS = 22000
+const NAV_PARK_MS = 12000
 
 type Point = { x: number; y: number }
 
@@ -45,10 +45,10 @@ export default function FlyingBee() {
       bobId = setInterval(() => {
         const b = beeRef.current
         if (!b || !alive) return
-        t += 0.07
+        t += 0.04
         b.style.transition = "none"
         b.style.transform = `translate3d(${p.x}px, ${p.y + Math.sin(t) * amp}px, 0) rotate(0deg) scale(${s}) scaleX(${facing})`
-      }, 40)
+      }, 60)
     }
 
     const buildPath = () => {
@@ -56,24 +56,17 @@ export default function FlyingBee() {
       const vh = window.innerHeight
       const pts: { p: Point; smooth: boolean }[] = []
 
-      for (let l = 0; l < 2; l++) {
-        const cx = rand(vw * 0.22, vw * 0.78)
-        const cy = rand(vh * 0.14, vh * 0.55)
-        const rx = rand(vw * 0.17, vw * 0.26)
-        const ry = rx * 0.62
-        const dir = Math.random() < 0.5 ? 1 : -1
-        const startA = rand(0, Math.PI * 2)
-        const steps = 14
-        for (let k = 1; k <= steps; k++) {
-          const a = startA + dir * (k / steps) * Math.PI * 2
-          pts.push({ p: { x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry }, smooth: true })
-        }
+      const a = {
+        x: rand(PAD, vw * 0.22),
+        y: rand(vh * 0.2, vh * 0.45),
+      }
+      const b = {
+        x: rand(vw * 0.78, vw - PAD - BEE_SIZE),
+        y: rand(vh * 0.28, vh * 0.6),
       }
 
-      const count = 5
-      for (let i = 0; i < count; i++) {
-        pts.push({ p: { x: rand(PAD, vw - PAD - BEE_SIZE), y: rand(PAD, vh - 120) }, smooth: false })
-      }
+      pts.push({ p: a, smooth: true })
+      pts.push({ p: b, smooth: true })
       return pts
     }
 
@@ -127,34 +120,34 @@ export default function FlyingBee() {
           const dist = Math.hypot(dx, dy)
 
           if (step.smooth) {
-            const dur = Math.max(150, Math.min(280, dist / 2.2))
-            place(target, rand(-6, 6), dur, "cubic-bezier(0.45, 0, 0.55, 1)")
+            const dur = Math.max(900, Math.min(2600, dist / 0.6))
+            place(target, rand(-4, 4), dur, "cubic-bezier(0.5, 0, 0.5, 1)")
             pos = target
             await delay(dur)
             continue
           }
 
-          const dur = Math.max(240, Math.min(680, dist / rand(0.55, 0.85)))
+          const dur = Math.max(700, Math.min(1500, dist / 0.4))
 
           for (let k = 1; k <= 2; k++) {
             if (!alive) return
             place(
               {
-                x: pos.x + dx * (k / 3) + rand(-28, 28),
-                y: pos.y + dy * (k / 3) + rand(-24, 24),
+                x: pos.x + dx * (k / 3) + rand(-6, 6),
+                y: pos.y + dy * (k / 3) + rand(-6, 6),
               },
-              rand(-16, 16),
-              80,
-              "cubic-bezier(0.45, 0, 0.55, 1)"
+              rand(-3, 3),
+              220,
+              "cubic-bezier(0.5, 0, 0.5, 1)"
             )
-            await delay(80)
+            await delay(220)
           }
 
-          place(target, rand(-14, 14), dur, "cubic-bezier(0.4, 0, 0.6, 1)")
+          place(target, rand(-3, 3), dur, "cubic-bezier(0.4, 0, 0.6, 1)")
           pos = target
           await delay(dur)
-          place({ x: pos.x, y: pos.y }, rand(-6, 6), 130, "ease-in-out")
-          await delay(130)
+          place({ x: pos.x, y: pos.y }, rand(-2, 2), 200, "ease-in-out")
+          await delay(200)
         }
 
         const target = landPos()
@@ -162,16 +155,16 @@ export default function FlyingBee() {
         if (Math.abs(dx) > 3) facing = dx > 0 ? -1 : 1
         const apex: Point = {
           x: pos.x + dx * 0.5,
-          y: Math.min(pos.y, target.y) - rand(70, 130),
+          y: Math.min(pos.y, target.y) - rand(60, 100),
         }
 
-        place(apex, rand(-12, 12), 430, "cubic-bezier(0.45, 0, 0.55, 1)")
-        await delay(430)
-        place(target, 0, 600, "cubic-bezier(0.34, 1.56, 0.64, 1)")
+        place(apex, rand(-4, 4), 900, "cubic-bezier(0.45, 0, 0.55, 1)")
+        await delay(900)
+        place(target, 0, 1100, "cubic-bezier(0.34, 1.56, 0.64, 1)")
         pos = target
-        await delay(600)
+        await delay(1100)
 
-        bob(target, 1, 3)
+        bob(target, 1, 2)
         await delay(PARK_MS)
         if (bobId) clearInterval(bobId)
         bobId = null
@@ -181,14 +174,14 @@ export default function FlyingBee() {
         if (Math.abs(rdx) > 3) facing = rdx > 0 ? -1 : 1
         const apex2: Point = {
           x: pos.x + rdx * 0.5,
-          y: Math.min(pos.y, home.y) - rand(70, 120),
+          y: Math.min(pos.y, home.y) - rand(60, 90),
         }
 
-        place(apex2, rand(-10, 10), 420, "cubic-bezier(0.45, 0, 0.55, 1)", NAV_SCALE)
-        await delay(420)
-        place(home, 0, 620, "cubic-bezier(0.34, 1.56, 0.64, 1)", NAV_SCALE)
+        place(apex2, rand(-3, 3), 900, "cubic-bezier(0.45, 0, 0.55, 1)", NAV_SCALE)
+        await delay(900)
+        place(home, 0, 1100, "cubic-bezier(0.34, 1.56, 0.64, 1)", NAV_SCALE)
         pos = home
-        await delay(620)
+        await delay(1000)
 
         const h = beeRef.current
         if (h) h.style.transition = "opacity 300ms ease"
