@@ -48,7 +48,11 @@ async function sendWebhook(content) {
   const res = await fetch(WEBHOOK_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ content }),
+    body: JSON.stringify({
+      content,
+      username: "bumblebee",
+      avatar_url: "https://cdn.discordapp.com/avatars/1529513692461531146/5b900d85c327fc8e53bdb7448a11acb9.png?size=128",
+    }),
   });
   if (!res.ok) {
     throw new Error(`Webhook failed: ${res.status} ${await res.text()}`);
