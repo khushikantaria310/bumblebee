@@ -48,8 +48,10 @@ export default function Features() {
         {features.map((f) => (
           <div className="fx-card" key={f.title}>
             <div className="fx-icon">{f.icon}</div>
-            <h3>{f.title}</h3>
-            <p>{f.desc}</p>
+            <div className="fx-body">
+              <h3>{f.title}</h3>
+              <p>{f.desc}</p>
+            </div>
           </div>
         ))}
       </div>

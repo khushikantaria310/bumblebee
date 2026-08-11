@@ -1733,7 +1733,7 @@ body {
 .fx-header h2 {
   font-family: "Fraunces", var(--display), serif;
   font-weight: 420;
-  font-size: clamp(38px, 5.6vw, 64px);
+  font-size: clamp(44px, 6.5vw, 76px);
   color: var(--ink);
   line-height: 1.1;
   margin-bottom: 14px;
@@ -1746,25 +1746,28 @@ body {
 .fx-header p {
   font-family: var(--body);
   font-weight: 500;
-  font-size: clamp(18px, 2.1vw, 22px);
+  font-size: clamp(20px, 2.4vw, 26px);
   color: var(--ink-soft);
 }
 
 .fx-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-  max-width: 1280px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px;
+  max-width: 1440px;
   margin: 0 auto;
 }
 
 .fx-card {
+  display: flex;
+  align-items: center;
+  gap: 28px;
   background: rgba(255, 255, 255, 0.72);
   backdrop-filter: blur(16px);
   border: 1px solid var(--line-2);
   border-radius: 20px;
   box-shadow: 0 12px 32px -20px rgba(20, 32, 43, 0.2);
-  padding: 34px 28px;
+  padding: 44px 40px;
   transition: transform 0.2s, box-shadow 0.2s;
   animation: slideUp 0.5s ease both;
 }
@@ -1779,33 +1782,39 @@ body {
 }
 
 .fx-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: rgba(201, 162, 39, 0.12);
   color: var(--brand);
-  margin-bottom: 22px;
+  flex: none;
 }
 
 .fx-icon svg {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
+}
+
+.fx-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
 }
 
 .fx-card h3 {
   font-family: var(--comfortaa);
   font-weight: 700;
-  font-size: 24px;
+  font-size: 30px;
   color: #0B141D;
-  margin-bottom: 10px;
 }
 
 .fx-card p {
   font-family: var(--body);
-  font-size: 19px;
+  font-size: 22px;
   font-weight: 500;
   color: var(--ink);
   line-height: 1.5;
@@ -1820,8 +1829,8 @@ body {
 .cmd-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
-  max-width: 1080px;
+  gap: 24px;
+  max-width: 1280px;
   margin: 0 auto;
 }
 
@@ -1834,7 +1843,7 @@ body {
   border: 1px solid var(--line-2);
   border-radius: 20px;
   box-shadow: 0 12px 32px -20px rgba(20, 32, 43, 0.2);
-  padding: 26px 30px;
+  padding: 32px 40px;
   transition: transform 0.2s, box-shadow 0.2s;
   animation: slideUp 0.5s ease both;
 }
@@ -1858,7 +1867,7 @@ body {
 
 .cmd-card p {
   font-family: var(--body);
-  font-size: 19px;
+  font-size: 24px;
   font-weight: 500;
   color: var(--ink);
   opacity: 0.82;
