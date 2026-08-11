@@ -87,7 +87,7 @@ export default function LeaderboardPage() {
           <table className="lb-table">
             <thead>
               <tr>
-                <th>#</th>
+                <th><Trophy size={20} strokeWidth={2} /></th>
                 <th>Handle</th>
                 <th>Rating</th>
                 <th>Peak</th>

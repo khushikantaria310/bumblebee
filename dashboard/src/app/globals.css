@@ -821,7 +821,7 @@ body {
 .lb-header h2 {
   font-family: "Fraunces", var(--display), serif;
   font-weight: 420;
-  font-size: clamp(32px, 5vw, 52px);
+  font-size: clamp(44px, 7vw, 68px);
   color: var(--ink);
   line-height: 1.1;
   margin-bottom: 6px;
@@ -829,7 +829,7 @@ body {
 
 .lb-header p {
   font-family: var(--body);
-  font-size: 20px;
+  font-size: 26px;
   color: var(--ink-soft);
 }
 
@@ -885,13 +885,18 @@ body {
 .lb-table th {
   text-align: left;
   font-family: var(--mono);
-  font-size: 17px;
+  font-size: 21px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ink-faint);
+  color: var(--ink);
   padding: 24px 32px;
   border-bottom: 1px solid var(--line);
+}
+
+.lb-table th svg {
+  display: inline-flex;
+  vertical-align: middle;
 }
 
 .lb-table td {
@@ -960,7 +965,7 @@ body {
 
 .lb-handle {
   font-weight: 700;
-  font-size: 25px;
+  font-size: 34px;
   color: var(--ink);
   display: flex;
   align-items: center;
@@ -1277,7 +1282,7 @@ body {
 .ct-header h2 {
   font-family: "Fraunces", var(--display), serif;
   font-weight: 420;
-  font-size: clamp(32px, 5vw, 52px);
+  font-size: clamp(44px, 7vw, 68px);
   color: var(--ink);
   line-height: 1.1;
   margin-bottom: 6px;
@@ -1285,7 +1290,7 @@ body {
 
 .ct-header p {
   font-family: var(--body);
-  font-size: 20px;
+  font-size: 26px;
   color: var(--ink-soft);
 }
 
@@ -1296,7 +1301,7 @@ body {
 .ct-section h3 {
   font-family: "Fraunces", var(--display), serif;
   font-weight: 420;
-  font-size: clamp(22px, 3vw, 32px);
+  font-size: clamp(30px, 4vw, 44px);
   color: var(--ink);
   margin-bottom: 16px;
   display: flex;
@@ -1319,7 +1324,7 @@ body {
 }
 
 .ct-card {
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.55);
   backdrop-filter: blur(16px);
   border: 1px solid var(--line-2);
   border-radius: 16px;
@@ -1344,7 +1349,7 @@ body {
 
 .ct-name {
   font-family: var(--body);
-  font-size: 20px;
+  font-size: 40px;
   font-weight: 700;
   color: var(--ink);
   line-height: 1.25;
@@ -1352,10 +1357,10 @@ body {
 
 .ct-type {
   display: inline-block;
-  font-size: 12px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  padding: 4px 12px;
+  padding: 8px 24px;
   border-radius: 999px;
   background: rgba(201, 162, 39, 0.1);
   color: var(--brand);
@@ -1374,21 +1379,21 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--mono);
-  font-size: 14px;
+  font-family: var(--body);
+  font-size: 28px;
   color: var(--ink-soft);
 }
 
 .ct-stat svg {
-  width: 16px;
-  height: 16px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   color: var(--ink-faint);
 }
 
 .ct-countdown {
-  font-family: var(--mono);
-  font-size: 18px;
+  font-family: var(--body);
+  font-size: 36px;
   font-weight: 700;
   color: var(--brand);
 }
@@ -1409,7 +1414,7 @@ body {
 
 .ct-past-name {
   font-family: var(--body);
-  font-size: 18px;
+  font-size: 36px;
   font-weight: 600;
   color: var(--ink);
 }
@@ -1591,7 +1596,7 @@ body {
   }
 
   .lb-header p {
-    font-size: 15px;
+    font-size: 18px;
   }
 
   .lb-search {
@@ -1613,7 +1618,7 @@ body {
   }
 
   .lb-table th {
-    font-size: 13px;
+    font-size: 16px;
     padding: 14px 16px;
   }
 
@@ -1628,7 +1633,7 @@ body {
   }
 
   .lb-handle {
-    font-size: 18px;
+    font-size: 26px;
   }
 
   .lb-rating {
@@ -1650,11 +1655,11 @@ body {
   }
 
   .ct-header p {
-    font-size: 15px;
+    font-size: 18px;
   }
 
   .ct-section h3 {
-    font-size: 22px;
+    font-size: 30px;
   }
 
   .ct-card {
@@ -1666,7 +1671,7 @@ body {
   }
 
   .ct-name {
-    font-size: 16px;
+    font-size: 32px;
   }
 
   .ct-card-bottom {
@@ -1674,15 +1679,15 @@ body {
   }
 
   .ct-stat {
-    font-size: 12px;
+    font-size: 24px;
   }
 
   .ct-countdown {
-    font-size: 15px;
+    font-size: 30px;
   }
 
   .ct-past-name {
-    font-size: 15px;
+    font-size: 30px;
   }
 }
 
