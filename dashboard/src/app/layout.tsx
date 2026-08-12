@@ -43,7 +43,7 @@ const comfortaa = Comfortaa({
 
 export const metadata: Metadata = {
   title: "Bumblebee — Codeforces Contest Reminders",
-  description: "Track Codeforces contests, ratings, and leaderboards",
+  description: "Track Codeforces contests, ratings, and server stats",
 };
 
 export default function RootLayout({

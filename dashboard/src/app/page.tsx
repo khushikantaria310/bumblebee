@@ -33,8 +33,8 @@ export default function Home() {
         </p>
 
         <div className="hero-actions">
-          <a href="/leaderboard" className="btn">
-            View Leaderboard
+          <a href="/stats" className="btn">
+            View Stats
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 3l5 5-5 5" />
             </svg>
