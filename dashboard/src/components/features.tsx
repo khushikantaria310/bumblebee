@@ -41,7 +41,7 @@ export default function Features() {
   return (
     <section className="features" id="features">
       <div className="fx-header">
-        <h2><span className="sm-letter">w</span>hat <span className="sm-letter">b</span>umblebee does?</h2>
+        <h2><span className="sm-letter">w</span>hat <span className="sm-letter">b</span>umblebee does?<span style={{ color: "var(--brand-deep)", marginLeft: "4px" }}>?</span></h2>
         <p>Everything shows up where your server already talks.</p>
       </div>
       <div className="fx-grid">

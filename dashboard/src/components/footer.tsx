@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 
 const product = [
   { href: '/', label: 'Home' },
-  { href: '/leaderboard', label: 'Leaderboard' },
+  { href: '/stats', label: 'Stats' },
   { href: '/contests', label: 'Contests' },
 ]
 
@@ -18,8 +18,7 @@ const openSource = [
 
 const connect = [
   { href: GH, label: 'GitHub' },
-  { href: '#', label: '@yourdiscord' },
-  { href: 'mailto:hello@bumblebee.dev', label: 'hello@bumblebee.dev' },
+  { href: 'mailto:khushikantaria@gmail.com', label: 'khushikantaria@gmail.com' },
 ]
 
 export default function Footer() {
