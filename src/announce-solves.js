@@ -51,7 +51,7 @@ async function sendWebhook(content) {
     body: JSON.stringify({
       content,
       username: "bumblebee",
-      avatar_url: "https://cdn.discordapp.com/avatars/1529513692461531146/5b900d85c327fc8e53bdb7448a11acb9.png?size=128",
+      avatar_url: "https://i.imgur.com/84b162v.png",
     }),
   });
   if (!res.ok) {
