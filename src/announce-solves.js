@@ -51,7 +51,7 @@ async function sendWebhook(content) {
     body: JSON.stringify({
       content,
       username: "bumblebee",
-      avatar_url: "https://i.imgur.com/84b162v.png",
+      avatar_url: PFP_URL,
     }),
   });
   if (!res.ok) {
