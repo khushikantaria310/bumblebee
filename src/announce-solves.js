@@ -80,7 +80,11 @@ async function scanUser(user, post = sendWebhook) {
     return 0;
   }
 
-  const accepted = subs
+  const finalized = subs.filter((s) => s.verdict !== "TESTING");
+  if (finalized.length === 0) return 0;
+  const newestFinalId = Math.max(...finalized.map((s) => s.id));
+
+  const accepted = finalized
     .filter((s) => s.id > lastSeen && s.verdict === "OK")
     .sort((a, b) => a.id - b.id);
 
@@ -96,8 +100,8 @@ async function scanUser(user, post = sendWebhook) {
     announced++;
   }
 
-  if (announced > 0 || subs.some((s) => s.id > lastSeen)) {
-    await updateLastSeenSubId(user.discord_id, newestId);
+  if (announced > 0) {
+    await updateLastSeenSubId(user.discord_id, Math.max(newestFinalId, lastSeen));
   }
 
   return announced;
