@@ -2,8 +2,25 @@ const cron = require("node-cron");
 const { fetchUpcoming, timeUntil, needsReminder } = require("./cf-api");
 const { isReminderSent, markReminderSent } = require("./db");
 const { sendReminder } = require("./bot");
+const { runSolveAnnouncer } = require("./announce-solves");
+
+let scanning = false;
+
+async function pollSolves() {
+  if (scanning) return;
+  scanning = true;
+  try {
+    const announced = await runSolveAnnouncer();
+    if (announced > 0) console.log(`[poll] announced ${announced} solve(s)`);
+  } catch (e) {
+    console.error("[poll] error:", e.message);
+  } finally {
+    scanning = false;
+  }
+}
 
 function startScheduler() {
+  cron.schedule("*/5 * * * * *", pollSolves);
   cron.schedule("*/5 * * * *", async () => {
     try {
       const contests = await fetchUpcoming();
@@ -25,7 +42,7 @@ function startScheduler() {
       console.error("Scheduler error:", e.message);
     }
   });
-  console.log("Scheduler started (every 5 min)");
+  console.log("Scheduler started (solves every 5s, reminders every 5 min)");
 }
 
 module.exports = { startScheduler };
