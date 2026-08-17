@@ -65,7 +65,7 @@ function formatSolve(user, submission) {
   return `<@${user.discord_id}> has solved ${p.name || "a problem"}${rating}`;
 }
 
-async function scanUser(user) {
+async function scanUser(user, post = sendWebhook) {
   const subs = await fetchJson(
     `${API}/user.status?handle=${encodeURIComponent(user.cf_handle)}&from=1&count=${FETCH_COUNT}`
   );
@@ -90,7 +90,7 @@ async function scanUser(user) {
     if (DRY_RUN) {
       console.log(`[dry-run] would post: ${content}`);
     } else {
-      await sendWebhook(content);
+      await post(content);
       console.log(`Posted solve: ${content}`);
     }
     announced++;
@@ -103,7 +103,7 @@ async function scanUser(user) {
   return announced;
 }
 
-async function runSolveAnnouncer() {
+async function runSolveAnnouncer(post = sendWebhook) {
   const users = await getAllUsers();
   if (users.length === 0) {
     console.log("No registered users.");
@@ -113,7 +113,7 @@ async function runSolveAnnouncer() {
   let total = 0;
   for (const user of users) {
     try {
-      total += await scanUser(user);
+      total += await scanUser(user, post);
     } catch (e) {
       console.error(`Error scanning ${user.cf_handle}:`, e.message);
     }

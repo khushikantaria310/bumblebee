@@ -1,16 +1,25 @@
 const cron = require("node-cron");
 const { fetchUpcoming, timeUntil, needsReminder } = require("./cf-api");
 const { isReminderSent, markReminderSent } = require("./db");
-const { sendReminder } = require("./bot");
+const { sendReminder, client } = require("./bot");
 const { runSolveAnnouncer } = require("./announce-solves");
 
 let scanning = false;
+
+async function postViaBot(content) {
+  const channelId = process.env.BUMBLEBEE_CHANNEL_ID;
+  if (!channelId) throw new Error("BUMBLEBEE_CHANNEL_ID not set");
+  if (!client.isReady()) throw new Error("bot not ready");
+  const channel = client.channels.cache.get(channelId);
+  if (!channel) throw new Error(`channel ${channelId} not cached`);
+  await channel.send({ content });
+}
 
 async function pollSolves() {
   if (scanning) return;
   scanning = true;
   try {
-    const announced = await runSolveAnnouncer();
+    const announced = await runSolveAnnouncer(postViaBot);
     if (announced > 0) console.log(`[poll] announced ${announced} solve(s)`);
   } catch (e) {
     console.error("[poll] error:", e.message);
