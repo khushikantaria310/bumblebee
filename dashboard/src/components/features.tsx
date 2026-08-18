@@ -24,7 +24,7 @@ const features = [
       </svg>
     ),
     title: "Streak tracker",
-    desc: "Daily /solved logs build a personal streak. Never break the chain — Bumblebee keeps the count.",
+    desc: "Auto-tracked from your Codeforces solves — no manual /solved needed. Bumblebee keeps the count and never lets you break the chain silently.",
   },
   {
     icon: (
@@ -34,6 +34,24 @@ const features = [
     ),
     title: "Leaderboards",
     desc: "Rank the server by problems solved. Good-natured bragging rights, updated automatically.",
+  },
+  {
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9zM13.73 21a2 2 0 0 1-3.46 0" />
+      </svg>
+    ),
+    title: "Solve pings",
+    desc: "Every Accepted submission gets announced in the channel roughly 10 seconds after it lands — with the bot's face on it, every time.",
+  },
+  {
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M8 21h8M12 17v4M17 3H7a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z" />
+      </svg>
+    ),
+    title: "Weekly recap",
+    desc: "Every Friday at 8 PM IST a top performer of the week is crowned — most problems solved in the past 7 days, posted automatically.",
   },
 ]
 
