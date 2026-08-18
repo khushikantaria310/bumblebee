@@ -17,35 +17,23 @@ async function handleStats(interaction) {
 
   try {
     const s = await getStats(record.cf_handle);
+    const rows = [
+      ["Rating", s.rating ? `${s.rating} (${s.rank})` : "Unrated"],
+      ["Peak", s.maxRating ? `${s.maxRating} (${s.maxRank})` : "—"],
+      ["Problems Solved", `${s.solved}`],
+      ["Current Streak", `${s.current} day${s.current !== 1 ? "s" : ""}`],
+      ["Longest Streak", `${s.longest} day${s.longest !== 1 ? "s" : ""}`],
+      ["Last Solved", s.lastActive],
+      ["Solved (7d)", `${s.solves7d}`],
+      ["Solved (30d)", `${s.solves30d}`],
+    ];
+    const width = Math.max(...rows.map((r) => r[0].length));
+    const lines = rows.map(([k, v]) => `${k.padEnd(width)} ${v}`);
+
     const embed = new EmbedBuilder()
       .setTitle(`📊 ${record.cf_handle}'s Stats`)
       .setColor(5814783)
-      .addFields(
-        {
-          name: "Rating",
-          value: s.rating ? `${s.rating} (${s.rank})` : "Unrated",
-          inline: true,
-        },
-        {
-          name: "Peak",
-          value: s.maxRating ? `${s.maxRating} (${s.maxRank})` : "—",
-          inline: true,
-        },
-        { name: "Problems Solved", value: `${s.solved}`, inline: true },
-        {
-          name: "Streak",
-          value: `${s.current} day${s.current !== 1 ? "s" : ""}`,
-          inline: true,
-        },
-        {
-          name: "Longest Streak",
-          value: `${s.longest} day${s.longest !== 1 ? "s" : ""}`,
-          inline: true,
-        },
-        { name: "Last Solved", value: s.lastActive, inline: true },
-        { name: "Solves (7d)", value: `${s.solves7d}`, inline: true },
-        { name: "Solves (30d)", value: `${s.solves30d}`, inline: true },
-      );
+      .setDescription(`\`\`\`\n${lines.join("\n")}\n\`\`\``);
 
     await interaction.editReply({ embeds: [embed] });
   } catch {
