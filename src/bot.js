@@ -5,7 +5,6 @@ const {
 const { handleRegisterModal } = require("./commands/register");
 const { handleSolved } = require("./commands/solved");
 const { handleRating } = require("./commands/rating");
-const { handleStreak } = require("./commands/streak");
 const { handleUnregister } = require("./commands/unregister");
 const { handleAdminUnregister } = require("./commands/admin-unregister");
 const { handleLeaderboard } = require("./commands/leaderboard");
@@ -41,10 +40,6 @@ const COMMANDS = [
   {
     name: "rating",
     description: "Show your Codeforces rating",
-  },
-  {
-    name: "streak",
-    description: "Show your solving streak",
   },
   {
     name: "leaderboard",
@@ -154,8 +149,6 @@ async function startBot() {
           return handleSolved(interaction);
         case "rating":
           return handleRating(interaction);
-        case "streak":
-          return handleStreak(interaction);
         case "leaderboard":
           return handleLeaderboard(interaction);
         case "stats":
@@ -175,7 +168,6 @@ async function startBot() {
               "`/admin-unregister @user` — Force unregister a user (admin only)\n" +
               "`/solved [@user]` — Show problems solved\n" +
               "`/rating` — Show your Codeforces rating\n" +
-              "`/streak` — Show your solving streak\n" +
               "`/leaderboard` — Show problems-solved leaderboard\n" +
               "`/stats` — Show your Codeforces stats\n" +
               "`/contests` — Show upcoming contests\n" +

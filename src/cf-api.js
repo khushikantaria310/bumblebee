@@ -72,17 +72,6 @@ async function getRating(handle) {
   };
 }
 
-async function getStreak(handle) {
-  const subs = await fetchJson(`${API}/user.status?handle=${handle}&from=1&count=100000`);
-  const dates = new Set();
-  for (const s of subs) {
-    if (s.verdict === "OK") {
-      dates.add(new Date(s.creationTimeSeconds * 1000).toISOString().slice(0, 10));
-    }
-  }
-  return computeStreakFromDates(dates);
-}
-
 async function getSolvesSince(handle, days) {
   const subs = await fetchJson(`${API}/user.status?handle=${handle}&from=1&count=100000`);
   const cutoff = Math.floor(Date.now() / 1000) - days * 86400;
@@ -161,4 +150,4 @@ function countStreak(arr) {
   return max;
 }
 
-module.exports = { fetchUpcoming, timeUntil, needsReminder, validateHandle, getSolvedCount, getRating, getStreak, getSolvesSince, getStats };
+module.exports = { fetchUpcoming, timeUntil, needsReminder, validateHandle, getSolvedCount, getRating, getSolvesSince, getStats };
