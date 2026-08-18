@@ -1,13 +1,25 @@
 const API = "https://codeforces.com/api";
 
-async function fetchJson(url, retries = 3) {
+async function fetchJson(url, retries = 4) {
   for (let attempt = 1; attempt <= retries; attempt++) {
-    const res = await fetch(url);
-    if (res.status === 503 && attempt < retries) {
+    const res = await fetch(url, {
+      headers: {
+        "Accept": "application/json",
+        "User-Agent": "bumblebee-discord-bot",
+      },
+    });
+    const status = res.status;
+    const type = res.headers.get("content-type") || "";
+    const retryable =
+      status === 503 || status === 429 || status === 403 ||
+      status >= 500 || !type.includes("application/json");
+    if (retryable && attempt < retries) {
       await new Promise(r => setTimeout(r, 2000 * attempt));
       continue;
     }
-    const data = await res.json();
+    const data = await res.json().catch(() => {
+      throw new Error(`CF API returned non-JSON (HTTP ${status})`);
+    });
     if (data.status !== "OK") throw new Error(data.comment || "CF API error");
     return data.result;
   }

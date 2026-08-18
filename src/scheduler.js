@@ -29,7 +29,7 @@ async function pollSolves() {
 }
 
 function startScheduler() {
-  cron.schedule("*/5 * * * * *", pollSolves);
+  cron.schedule("*/10 * * * * *", pollSolves);
   cron.schedule("*/5 * * * *", async () => {
     try {
       const contests = await fetchUpcoming();
@@ -51,7 +51,7 @@ function startScheduler() {
       console.error("Scheduler error:", e.message);
     }
   });
-  console.log("Scheduler started (solves every 5s, reminders every 5 min)");
+  console.log("Scheduler started (solves every 10s, reminders every 5 min)");
 }
 
 module.exports = { startScheduler };
