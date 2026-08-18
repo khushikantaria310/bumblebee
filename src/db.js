@@ -15,6 +15,11 @@ async function upsertUser(discordId, cfHandle) {
   return data;
 }
 
+async function getAllUsers() {
+  const { data } = await supabase.from("users").select("*");
+  return data ?? [];
+}
+
 async function getUser(discordId) {
   const { data } = await supabase
     .from("users")
@@ -49,4 +54,4 @@ async function deleteUser(discordId) {
   if (error) throw error;
 }
 
-module.exports = { upsertUser, getUser, deleteUser, markReminderSent, isReminderSent };
+module.exports = { upsertUser, getUser, getAllUsers, deleteUser, markReminderSent, isReminderSent };
