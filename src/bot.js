@@ -175,6 +175,12 @@ async function startBot() {
             )
             .setColor(5814783);
           return interaction.reply({ embeds: [embed] });
+
+        default:
+          return interaction.reply({
+            content: "That command is no longer available.",
+            flags: MessageFlags.Ephemeral,
+          }).catch(() => {});
       }
     } catch (e) {
       if (e.code === 10062 || e.rawError?.code === 10062) return;
