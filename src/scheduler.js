@@ -1,6 +1,7 @@
 const cron = require("node-cron");
-const { fetchUpcoming, timeUntil, needsReminder } = require("./cf-api");
-const { isReminderSent, markReminderSent } = require("./db");
+const { EmbedBuilder } = require("discord.js");
+const { fetchUpcoming, timeUntil, needsReminder, getSolvesSince } = require("./cf-api");
+const { isReminderSent, markReminderSent, getAllUsers } = require("./db");
 const { sendReminder, client } = require("./bot");
 const { runSolveAnnouncer } = require("./announce-solves");
 
@@ -28,8 +29,45 @@ async function pollSolves() {
   }
 }
 
+async function weeklyRecap() {
+  const users = await getAllUsers();
+  if (users.length === 0) return;
+  const rows = [];
+  for (const u of users) {
+    try {
+      rows.push({ cf_handle: u.cf_handle, solves: await getSolvesSince(u.cf_handle, 7) });
+    } catch {
+      rows.push({ cf_handle: u.cf_handle, solves: 0 });
+    }
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  rows.sort((a, b) => b.solves - a.solves);
+
+  const channelId = process.env.BUMBLEBEE_CHANNEL_ID;
+  if (!channelId || !client.isReady()) return;
+  const channel = client.channels.cache.get(channelId);
+  if (!channel) return;
+
+  if (rows[0].solves > 0) {
+    const topCount = rows[0].solves;
+    const winners = rows.filter((r) => r.solves === topCount);
+    const names = winners
+      .map((r) => `**${r.cf_handle}** — ${r.solves} problem${r.solves === 1 ? "" : "s"} solved this week`)
+      .join("\n");
+    const embed = new EmbedBuilder()
+      .setTitle("🏆 Top Performer of the Week")
+      .setDescription(names)
+      .setColor(5814783);
+    await channel.send({ embeds: [embed] });
+  } else {
+    await channel.send({ content: "🏆 No activity this week — be the first to solve a problem!" });
+  }
+  console.log("Weekly recap posted.");
+}
+
 function startScheduler() {
   cron.schedule("*/10 * * * * *", pollSolves);
+  cron.schedule("30 14 * * 5", weeklyRecap);
   cron.schedule("*/5 * * * *", async () => {
     try {
       const contests = await fetchUpcoming();
@@ -51,7 +89,7 @@ function startScheduler() {
       console.error("Scheduler error:", e.message);
     }
   });
-  console.log("Scheduler started (solves every 10s, reminders every 5 min)");
+  console.log("Scheduler started (solves every 10s, reminders every 5 min, weekly recap Fri 8pm IST)");
 }
 
 module.exports = { startScheduler };

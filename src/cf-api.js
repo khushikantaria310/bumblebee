@@ -77,10 +77,56 @@ async function getStreak(handle) {
   const dates = new Set();
   for (const s of subs) {
     if (s.verdict === "OK") {
-      const d = new Date(s.creationTimeSeconds * 1000).toISOString().slice(0, 10);
-      dates.add(d);
+      dates.add(new Date(s.creationTimeSeconds * 1000).toISOString().slice(0, 10));
     }
   }
+  return computeStreakFromDates(dates);
+}
+
+async function getSolvesSince(handle, days) {
+  const subs = await fetchJson(`${API}/user.status?handle=${handle}&from=1&count=100000`);
+  const cutoff = Math.floor(Date.now() / 1000) - days * 86400;
+  const solved = new Set();
+  for (const s of subs) {
+    if (s.verdict === "OK" && s.creationTimeSeconds >= cutoff) {
+      solved.add(`${s.problem.contestId}-${s.problem.index}`);
+    }
+  }
+  return solved.size;
+}
+
+async function getStats(handle) {
+  const [info, subs] = await Promise.all([
+    fetchJson(`${API}/user.info?handles=${handle}`),
+    fetchJson(`${API}/user.status?handle=${handle}&from=1&count=100000`),
+  ]);
+  const u = info[0];
+  const now = Math.floor(Date.now() / 1000);
+  const solved = new Set();
+  const dates = new Set();
+  const seven = new Set();
+  const thirty = new Set();
+  for (const s of subs) {
+    if (s.verdict !== "OK") continue;
+    const key = `${s.problem.contestId}-${s.problem.index}`;
+    solved.add(key);
+    dates.add(new Date(s.creationTimeSeconds * 1000).toISOString().slice(0, 10));
+    if (s.creationTimeSeconds >= now - 7 * 86400) seven.add(key);
+    if (s.creationTimeSeconds >= now - 30 * 86400) thirty.add(key);
+  }
+  return {
+    rating: u.rating || 0,
+    maxRating: u.maxRating || 0,
+    rank: u.rank || "unrated",
+    maxRank: u.maxRank || "unrated",
+    solved: solved.size,
+    solves7d: seven.size,
+    solves30d: thirty.size,
+    ...computeStreakFromDates(dates),
+  };
+}
+
+function computeStreakFromDates(dates) {
   const sorted = [...dates].sort().reverse();
   if (sorted.length === 0) return { current: 0, longest: 0, lastActive: "Never" };
 
@@ -91,30 +137,28 @@ async function getStreak(handle) {
 
   if (diffToday > 1) return { current: 0, longest: countStreak(sorted), lastActive };
 
-  const current = countConsecutive(sorted);
-  const longest = countStreak(sorted);
-  return { current, longest, lastActive };
-
-  function countConsecutive(arr) {
-    let count = 1;
-    for (let i = 1; i < arr.length; i++) {
-      const diff = Math.round((new Date(arr[i - 1]) - new Date(arr[i])) / 86400000);
-      if (diff === 1) count++;
-      else break;
-    }
-    return count;
-  }
-
-  function countStreak(arr) {
-    let max = 1;
-    let cur = 1;
-    for (let i = 1; i < arr.length; i++) {
-      const diff = Math.round((new Date(arr[i - 1]) - new Date(arr[i])) / 86400000);
-      if (diff === 1) { cur++; max = Math.max(max, cur); }
-      else cur = 1;
-    }
-    return max;
-  }
+  return { current: countConsecutive(sorted), longest: countStreak(sorted), lastActive };
 }
 
-module.exports = { fetchUpcoming, timeUntil, needsReminder, validateHandle, getSolvedCount, getRating, getStreak };
+function countConsecutive(arr) {
+  let count = 1;
+  for (let i = 1; i < arr.length; i++) {
+    const diff = Math.round((new Date(arr[i - 1]) - new Date(arr[i])) / 86400000);
+    if (diff === 1) count++;
+    else break;
+  }
+  return count;
+}
+
+function countStreak(arr) {
+  let max = 1;
+  let cur = 1;
+  for (let i = 1; i < arr.length; i++) {
+    const diff = Math.round((new Date(arr[i - 1]) - new Date(arr[i])) / 86400000);
+    if (diff === 1) { cur++; max = Math.max(max, cur); }
+    else cur = 1;
+  }
+  return max;
+}
+
+module.exports = { fetchUpcoming, timeUntil, needsReminder, validateHandle, getSolvedCount, getRating, getStreak, getSolvesSince, getStats };

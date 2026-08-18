@@ -9,6 +9,7 @@ const { handleStreak } = require("./commands/streak");
 const { handleUnregister } = require("./commands/unregister");
 const { handleAdminUnregister } = require("./commands/admin-unregister");
 const { handleLeaderboard } = require("./commands/leaderboard");
+const { handleStats } = require("./commands/stats");
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages],
@@ -48,6 +49,16 @@ const COMMANDS = [
   {
     name: "leaderboard",
     description: "Show problems-solved leaderboard",
+  },
+  {
+    name: "stats",
+    description: "Show your Codeforces stats",
+    options: [{
+      name: "user",
+      description: "Mention a user to check",
+      type: 6,
+      required: false,
+    }],
   },
   {
     name: "unregister",
@@ -147,6 +158,8 @@ async function startBot() {
           return handleStreak(interaction);
         case "leaderboard":
           return handleLeaderboard(interaction);
+        case "stats":
+          return handleStats(interaction);
         case "unregister":
           return handleUnregister(interaction);
         case "admin-unregister":
@@ -164,6 +177,7 @@ async function startBot() {
               "`/rating` — Show your Codeforces rating\n" +
               "`/streak` — Show your solving streak\n" +
               "`/leaderboard` — Show problems-solved leaderboard\n" +
+              "`/stats` — Show your Codeforces stats\n" +
               "`/contests` — Show upcoming contests\n" +
               "`/help` — This message"
             )
