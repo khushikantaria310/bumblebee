@@ -2060,11 +2060,11 @@ body {
   box-shadow: 0 18px 44px -22px rgba(20, 32, 43, 0.32);
 }
 
-/* Last lone card sits centered below the /stats + /unregister row */
+/* Last lone card sits centered below the /stats + /unregister row, same size as the other cards */
 .cmd-grid .cmd-card.last {
   grid-column: 1 / -1;
   justify-self: center;
-  width: min(520px, 100%);
+  width: calc(50% - 12px); /* half the grid minus half the 24px gap = same width as one column */
 }
 
 .cmd-card code {
@@ -2106,6 +2106,10 @@ body {
 
   .cmd-grid {
     grid-template-columns: 1fr;
+  }
+
+  .cmd-grid .cmd-card.last {
+    width: 100%;
   }
 
   .cmd-card {
