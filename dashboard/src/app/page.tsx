@@ -27,9 +27,9 @@ export default function Home() {
         </div>
 
         <p className="tagline">
-          we don&apos;t do forgettable <span className="ser">✦</span>
+          we don&apos;t do forgettable
           <br />
-          <span className="tw">Codeforces contest reminders, ratings & leaderboards</span> — right in your Discord.
+          <span className="tw">Codeforces contest reminders, ratings & leaderboards</span> right in your Discord.
         </p>
 
         <div className="hero-actions">

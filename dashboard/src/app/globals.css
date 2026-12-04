@@ -275,6 +275,13 @@ body {
   font-family: var(--mono);
   font-size: 19px;
   font-weight: 700;
+  text-decoration: none !important;
+  text-decoration-line: none !important;
+}
+
+.mail-pill .gh-text {
+  text-decoration: none !important;
+  text-decoration-line: none !important;
 }
 
 .mail-pill svg {
@@ -749,8 +756,6 @@ body {
 
 .hero .tagline .tw {
   color: var(--brand);
-  border-right: 2px solid var(--brand);
-  padding-right: 2px;
 }
 
 .hero-actions {
@@ -772,6 +777,8 @@ body {
   background: var(--brand);
   color: #fff;
   border: none;
+  text-decoration: none !important;
+  text-decoration-line: none !important;
   position: relative;
   overflow: hidden;
   cursor: pointer;
@@ -2112,9 +2119,17 @@ body {
   position: relative;
 }
 
-.footer a {
+.footer a,
+.footer a:link,
+.footer a:visited,
+.footer a:hover,
+.footer a:active,
+.footer a:focus {
   color: var(--ink-soft);
-  text-decoration: none;
+  text-decoration: none !important;
+  text-decoration-line: none !important;
+  border-bottom: none !important;
+  background-image: none !important;
   transition: color 0.15s;
 }
 
@@ -2131,7 +2146,7 @@ body {
 .ft-head {
   font-family: "Fraunces", var(--display), serif;
   font-weight: 420;
-  font-size: clamp(24px, 3.4vw, 40px);
+  font-size: clamp(27px, 3.8vw, 46px);
   line-height: 1.1;
   color: var(--ink);
   margin-bottom: 10px;
@@ -2140,7 +2155,7 @@ body {
 .ft-sub {
   font-family: var(--body);
   font-weight: 500;
-  font-size: clamp(14px, 1.5vw, 16px);
+  font-size: clamp(16px, 1.8vw, 19px);
   color: var(--ink-soft);
   margin-bottom: 20px;
 }
@@ -2158,7 +2173,7 @@ body {
   color: var(--frame) !important;
   font-family: var(--body);
   font-weight: 700;
-  font-size: 15px;
+  font-size: 18px;
   padding: 13px 26px;
   border-radius: 999px;
   transition: background 0.15s, transform 0.15s;
@@ -2174,7 +2189,7 @@ body {
   align-items: center;
   gap: 10px;
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--ink-soft);
 }
@@ -2199,7 +2214,7 @@ body {
 .ft-col h3 {
   font-family: var(--comfortaa);
   font-weight: 700;
-  font-size: 14px;
+  font-size: 17px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink);
@@ -2216,7 +2231,7 @@ body {
 .ft-col a {
   font-family: var(--body);
   font-weight: 500;
-  font-size: 15px;
+  font-size: 19px;
   color: var(--ink-soft);
 }
 
@@ -2245,7 +2260,7 @@ body {
   gap: 12px;
   font-family: var(--comfortaa);
   font-weight: 700;
-  font-size: 17px;
+  font-size: 20px;
   color: var(--ink);
 }
 
@@ -2277,7 +2292,7 @@ body {
   align-items: center;
   gap: 18px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--ink-faint);
   flex-wrap: wrap;
