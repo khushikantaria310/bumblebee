@@ -2063,7 +2063,8 @@ body {
 /* Last lone card sits centered below the /stats + /unregister row */
 .cmd-grid .cmd-card.last {
   grid-column: 1 / -1;
-  justify-content: center;
+  justify-self: center;
+  width: min(520px, 100%);
 }
 
 .cmd-card code {
