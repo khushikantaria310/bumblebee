@@ -18,8 +18,8 @@ export default function Commands() {
         <p>Nine slash commands cover everything from linking your handle to checking who&apos;s on top.</p>
       </div>
       <div className="cmd-grid">
-        {commands.map((c) => (
-          <div className="cmd-card" key={c.name}>
+        {commands.map((c, i) => (
+          <div className={`cmd-card${i === commands.length - 1 ? " last" : ""}`} key={c.name}>
             <code>{c.name}</code>
             <p>{c.desc}</p>
           </div>

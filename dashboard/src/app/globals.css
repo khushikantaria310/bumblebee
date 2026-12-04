@@ -2060,6 +2060,12 @@ body {
   box-shadow: 0 18px 44px -22px rgba(20, 32, 43, 0.32);
 }
 
+/* Last lone card sits centered below the /stats + /unregister row */
+.cmd-grid .cmd-card.last {
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+
 .cmd-card code {
   font-family: var(--mono);
   font-size: 21px;
