@@ -2,6 +2,19 @@ const {
   Client, GatewayIntentBits, REST, Routes, EmbedBuilder, MessageFlags,
   ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder
 } = require("discord.js");
+
+// Self-heal stale env values left in the Render dashboard (old test-server IDs).
+// Remove this block once Render's Environment tab has the correct values.
+const ENV_FIXES = {
+  GUILD_ID: { from: "1428008468757086280", to: "1422593925658579036" }, // Auswählen -> DevNation
+  BUMBLEBEE_CHANNEL_ID: { from: "1529421225950974032", to: "1570779887885754500" }, // Auswählen #bumblebee -> DevNation #bumblebee
+};
+for (const [key, { from, to }] of Object.entries(ENV_FIXES)) {
+  if (process.env[key] === from) {
+    console.warn(`Detected stale ${key}; overriding with ${to}`);
+    process.env[key] = to;
+  }
+}
 const { handleRegisterModal } = require("./commands/register");
 const { handleSolved } = require("./commands/solved");
 const { handleRating } = require("./commands/rating");
