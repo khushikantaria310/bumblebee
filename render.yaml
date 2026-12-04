@@ -15,9 +15,9 @@ services:
       - key: SUPABASE_ANON_KEY
         sync: false
       - key: GUILD_ID
-        value: "1428008468757086280"
+        value: "1422593925658579036"
       - key: BUMBLEBEE_CHANNEL_ID
-        value: "1529421225950974032"
+        value: "1570779887885754500"
       - key: PORT
         value: "10000"
       - key: PFP_URL
