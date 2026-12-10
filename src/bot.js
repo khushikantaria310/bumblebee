@@ -233,23 +233,82 @@ async function startBot() {
   // settles, control never comes back here.
   startWatchdog(token);
 
+  await waitForDiscordApi(token);
   await loginWithRetry(token);
 }
 
 // If we are still not connected after a grace period, tear the client down and
 // log in again. This recovers from a hung WebSocket connect without needing a
 // manual restart on the hosting platform.
+// Discord rate-limits per IP, and Render's Singapore egress is shared. A global
+// 429 makes discord.js wait for `retry-after` silently — the login promise then
+// hangs and the bot sits offline with no error in the logs. Probe first, and
+// back off for exactly as long as Discord asks instead of retrying blindly.
+const DISCORD_API = "https://discord.com/api/v10";
+
+async function probeDiscordApi(token) {
+  try {
+    const res = await fetch(`${DISCORD_API}/gateway/bot`, {
+      headers: {
+        Authorization: `Bot ${token}`,
+        "User-Agent": "DiscordBot (https://github.com/khushikantaria310/bumblebee, 2.0.0)",
+      },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (res.ok) return { ok: true };
+
+    const body = await res.json().catch(() => ({}));
+    const header = Number(res.headers.get("retry-after"));
+    const retryAfter = Number(body.retry_after) || header || 60;
+    return {
+      ok: false,
+      retryAfter,
+      reason: res.status === 429
+        ? `Discord global rate limit (retry-after ${retryAfter}s)`
+        : `Discord API HTTP ${res.status}`,
+    };
+  } catch (e) {
+    return { ok: false, retryAfter: 60, reason: `Discord API unreachable: ${e.message}` };
+  }
+}
+
+async function waitForDiscordApi(token, maxAttempts = 40) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const probe = await probeDiscordApi(token);
+    if (probe.ok) {
+      if (attempt > 1) console.log("[bot] Discord API reachable again, continuing");
+      return true;
+    }
+    const waitMs = Math.min(Math.max(probe.retryAfter, 15), 1800) * 1000 + 5000;
+    console.warn(`[bot] ${probe.reason}; waiting ${Math.round(waitMs / 1000)}s before login`);
+    await new Promise(r => setTimeout(r, waitMs));
+  }
+  return false;
+}
+
 function startWatchdog(token) {
   const startedAt = Date.now();
   let lastAttemptAt = 0;
+  let cooldownUntil = 0;
 
-  setInterval(() => {
+  setInterval(async () => {
     if (client.isReady()) return;
 
     const now = Date.now();
     const alive = now - startedAt;
     if (alive < FIRST_ATTEMPT_GRACE_MS) return;
+    if (now < cooldownUntil) return;
     if (now - lastAttemptAt < WATCHDOG_RETRY_MS) return;
+
+    const probe = await probeDiscordApi(token);
+    if (!probe.ok) {
+      // Never fight a rate limit: wait exactly as long as Discord asks.
+      const waitMs = Math.min(Math.max(probe.retryAfter, 30), 1800) * 1000;
+      cooldownUntil = Date.now() + waitMs;
+      console.warn(`[watchdog] ${probe.reason}; deferring reconnect for ${Math.round(waitMs / 1000)}s`);
+      return;
+    }
+
     lastAttemptAt = now;
     botState.watchdogReconnects++;
 
