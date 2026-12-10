@@ -29,6 +29,13 @@ function startServer() {
         tls443: await tlsProbe(host, 443),
       };
     }
+    // The exact call discord.js blocks on during login.
+    out.discord = {
+      gateway: await httpProbe("https://discord.com/api/v10/gateway"),
+      gatewayBot: await httpProbe("https://discord.com/api/v10/gateway/bot", {
+        Authorization: `Bot ${process.env.BOT_TOKEN}`,
+      }),
+    };
     res.json(out);
   });
 
@@ -67,6 +74,34 @@ function tlsProbe(host, port, timeoutMs = 8000) {
     socket.once("timeout", () => done("timeout"));
     socket.once("error", (e) => done(`ERR ${e.code || e.message}`));
   });
+}
+
+// Raw HTTPS probe with a hard timeout — fetch() has none by default, which is
+// why a stalled Discord REST call keeps the bot offline indefinitely.
+async function httpProbe(url, headers = {}) {
+  const started = Date.now();
+  try {
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": "DiscordBot (https://github.com/khushikantaria310/bumblebee, 2.0.0)",
+        ...headers,
+      },
+      signal: AbortSignal.timeout(15000),
+    });
+    const text = await res.text().catch(() => "");
+    return {
+      status: res.status,
+      ms: Date.now() - started,
+      retryAfter: res.headers.get("retry-after"),
+      rateLimitRemaining: res.headers.get("x-ratelimit-remaining"),
+      cfMitigated: res.headers.get("cf-mitigated"),
+      cfRay: res.headers.get("cf-ray"),
+      body: text.slice(0, 300),
+    };
+  } catch (e) {
+    const timedOut = e.name === "TimeoutError" || e.name === "AbortError";
+    return { error: timedOut ? "timeout after 15s" : e.message, ms: Date.now() - started };
+  }
 }
 
 module.exports = { startServer };
