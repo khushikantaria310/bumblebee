@@ -95,6 +95,19 @@ function isBumblebeeChannel(channelId) {
 
 let botReady = false;
 
+// Diagnostics + watchdog state. discord.js has no timeout on the initial
+// gateway handshake, so a stalled TCP/TLS connect leaves the bot "offline"
+// forever with nothing in the logs — exactly what happened on 2026-12-10.
+const botState = {
+  loginAttempts: 0,
+  lastLoginError: null,
+  lastReadyAt: null,
+  watchdogReconnects: 0,
+};
+
+const FIRST_ATTEMPT_GRACE_MS = 120_000; // let the first login have 2 minutes
+const WATCHDOG_RETRY_MS = 180_000;      // then force a reconnect every 3 minutes
+
 async function startBot() {
   const token = process.env.BOT_TOKEN;
   if (!token) {
@@ -104,6 +117,7 @@ async function startBot() {
 
   client.on("clientReady", async () => {
     console.log(`Logged in as ${client.user.tag}`);
+    botState.lastReadyAt = new Date().toISOString();
     try {
       await new Promise(r => setTimeout(r, 2000));
       await registerCommands(token, client.user.id);
@@ -215,7 +229,48 @@ async function startBot() {
     console.error("[bot] GUILD_ID is not set — slash commands will NOT be registered");
   }
 
+  // Start the watchdog BEFORE the blocking login await — if login never
+  // settles, control never comes back here.
+  startWatchdog(token);
+
   await loginWithRetry(token);
+}
+
+// If we are still not connected after a grace period, tear the client down and
+// log in again. This recovers from a hung WebSocket connect without needing a
+// manual restart on the hosting platform.
+function startWatchdog(token) {
+  const startedAt = Date.now();
+  let lastAttemptAt = 0;
+
+  setInterval(() => {
+    if (client.isReady()) return;
+
+    const now = Date.now();
+    const alive = now - startedAt;
+    if (alive < FIRST_ATTEMPT_GRACE_MS) return;
+    if (now - lastAttemptAt < WATCHDOG_RETRY_MS) return;
+    lastAttemptAt = now;
+    botState.watchdogReconnects++;
+
+    console.warn(
+      `[watchdog] still offline after ${Math.round(alive / 1000)}s ` +
+      `(ws status ${client.ws?.status}); forcing reconnect #${botState.watchdogReconnects}`
+    );
+
+    try {
+      client.destroy();
+    } catch (e) {
+      console.error(`[watchdog] destroy failed: ${e.message}`);
+    }
+
+    setTimeout(() => {
+      client.login(token).catch((e) => {
+        botState.lastLoginError = e.message;
+        console.error(`[watchdog] reconnect failed: ${e.message}`);
+      });
+    }, 2000);
+  }, 30_000).unref();
 }
 
 // Discord/Render can fail a login on a cold start or a network blip. Retry a
@@ -224,9 +279,11 @@ async function startBot() {
 async function loginWithRetry(token, attempts = 5) {
   for (let i = 1; i <= attempts; i++) {
     try {
+      botState.loginAttempts++;
       await client.login(token);
       return;
     } catch (e) {
+      botState.lastLoginError = e.message;
       console.error(`[bot] login failed (attempt ${i}/${attempts}): ${e.message}`);
       if (i === attempts) throw e;
       const wait = Math.min(5000 * i, 30000);
@@ -238,6 +295,19 @@ async function loginWithRetry(token, attempts = 5) {
 
 function isBotOnline() {
   return botReady && client.isReady();
+}
+
+function getBotStatus() {
+  return {
+    online: isBotOnline(),
+    ready: client.isReady(),
+    tag: client.isReady() ? client.user.tag : null,
+    wsStatus: client.ws?.status ?? null,
+    loginAttempts: botState.loginAttempts,
+    lastLoginError: botState.lastLoginError,
+    lastReadyAt: botState.lastReadyAt,
+    watchdogReconnects: botState.watchdogReconnects,
+  };
 }
 
 async function registerCommands(token, clientId) {
@@ -298,4 +368,4 @@ async function handleContests(interaction) {
   }
 }
 
-module.exports = { startBot, sendReminder, client, isBotOnline };
+module.exports = { startBot, sendReminder, client, isBotOnline, getBotStatus };
