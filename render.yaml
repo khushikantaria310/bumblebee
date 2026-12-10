@@ -6,6 +6,8 @@ services:
     branch: master
     buildCommand: npm install
     startCommand: node src/index.js
+    healthCheckPath: /health
+    autoDeploy: true
     plan: free
     envVars:
       - key: BOT_TOKEN

@@ -114,6 +114,13 @@ async function startBot() {
     }
   });
 
+  client.on("shardDisconnect", (event, id) => {
+    botReady = false;
+    console.warn(`[bot] shard ${id} disconnected (code ${event?.code}); gateway will auto-reconnect`);
+  });
+  client.on("shardReconnect", (id) => console.log(`[bot] shard ${id} reconnected`));
+  client.on("shardError", (e, id) => console.error(`[bot] shard ${id} error: ${e.message}`));
+
   client.on("interactionCreate", async (interaction) => {
     try {
       if (!botReady) {
@@ -201,10 +208,36 @@ async function startBot() {
     }
   });
 
-  client.on("error", () => {});
-  process.on("unhandledRejection", () => {});
+  client.on("error", (e) => console.error("[bot] client error:", e.message));
+  client.on("warn", (msg) => console.warn("[bot] warn:", msg));
 
-  await client.login(token);
+  if (!process.env.GUILD_ID) {
+    console.error("[bot] GUILD_ID is not set — slash commands will NOT be registered");
+  }
+
+  await loginWithRetry(token);
+}
+
+// Discord/Render can fail a login on a cold start or a network blip. Retry a
+// few times with backoff instead of dying silently (which shows up in Discord
+// as the bot simply being offline).
+async function loginWithRetry(token, attempts = 5) {
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      await client.login(token);
+      return;
+    } catch (e) {
+      console.error(`[bot] login failed (attempt ${i}/${attempts}): ${e.message}`);
+      if (i === attempts) throw e;
+      const wait = Math.min(5000 * i, 30000);
+      console.warn(`[bot] retrying login in ${wait / 1000}s`);
+      await new Promise(r => setTimeout(r, wait));
+    }
+  }
+}
+
+function isBotOnline() {
+  return botReady && client.isReady();
 }
 
 async function registerCommands(token, clientId) {
@@ -265,4 +298,4 @@ async function handleContests(interaction) {
   }
 }
 
-module.exports = { startBot, sendReminder, client };
+module.exports = { startBot, sendReminder, client, isBotOnline };

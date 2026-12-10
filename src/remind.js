@@ -20,7 +20,7 @@ async function sendWebhook(content) {
     body: JSON.stringify({
       content,
       username: "bumblebee",
-      avatar_url: PFP_URL,
+      avatar_url: process.env.PFP_URL,
     }),
   });
   if (!res.ok) {
