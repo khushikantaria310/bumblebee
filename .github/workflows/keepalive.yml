@@ -1,0 +1,28 @@
+name: Bumblebee Keepalive
+
+# Render's free web service sleeps after ~15 min without inbound traffic, which
+# silently takes the Discord bot offline. This pings /health every 5 minutes
+# (GitHub's minimum) and fails the run if the bot itself is not online.
+#
+# Note: scheduled workflows can be delayed a few minutes under load, and GitHub
+# disables them after 60 days with no repo activity. src/keepalive.js covers the
+# normal case; this is the external safety net.
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check bot health
+        run: |
+          body=$(curl -sS --max-time 90 --retry 2 --retry-delay 10 \
+            https://bumblebee-7gzk.onrender.com/health)
+          echo "$body"
+          if ! echo "$body" | grep -q '"bot":"online"'; then
+            echo "::error::Bumblebee bot is not online (see response above)"
+            exit 1
+          fi
