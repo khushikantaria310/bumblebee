@@ -1,0 +1,9 @@
+node_modules
+dashboard
+.git
+.github
+.env
+*.md
+LICENSE
+vercel.json
+render.yaml

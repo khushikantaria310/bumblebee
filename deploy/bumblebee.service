@@ -1,0 +1,25 @@
+[Unit]
+Description=bumblebee Discord bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=bumblebee
+WorkingDirectory=/opt/bumblebee
+EnvironmentFile=/opt/bumblebee/.env
+ExecStart=/usr/bin/node src/index.js
+Restart=always
+RestartSec=5
+# The bot exits non-zero only when it cannot log in at all; let systemd retry.
+StandardOutput=journal
+StandardError=journal
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
