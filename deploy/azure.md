@@ -1,20 +1,27 @@
 # Azure for Students (no credit card)
 
-The cheapest card-free option for a *server with its own public IPv4*. Microsoft
-gives students **$100 of Azure credit for 12 months**, renewable each year while
-you can still verify your student status, and signup does **not** ask for a card.
+The cheapest card-free option for a *server with its own public IPv4*. Signup does
+**not** ask for a card, and a student subscription has no payment method attached,
+so it cannot bill you. When the free allowance ends the subscription is simply
+disabled.
 
-Real prices (Central India, August 2026, Linux, pay-as-you-go):
+What you actually get for 12 months (new Azure customers):
 
-| Item | Size | Cost |
+| Item | Allowance | Cost |
 | :--- | :--- | :--- |
-| VM `Standard_B2ats_v2` | 2 vCPU, 1 GiB RAM | $0.00615/h ≈ **$4.49/mo** |
-| OS disk | 30 GiB Standard SSD | ≈ $2.40/mo |
-| Public IPv4 | standard, static | ≈ $4.40/mo |
-| **Total** | | **≈ $11.30/mo → ~9 months of credit** |
+| `Standard_B2ats_v2` (2 vCPU, 1 GiB) | **750 h/month free** | **$0** — enough for one always-on VM |
+| `Standard_B1s` (1 vCPU, 1 GiB) | 750 h/month free | $0 |
+| `Standard_B2pts_v2` (ARM, 2 vCPU) | 750 h/month free | $0 |
+| OS disk + public IPv4 | via the $100 credit | ≈ $6–7/mo, so ~14 months of credit |
+| **Everything** | **$100 credit + free VM hours** | **$0 out of pocket** |
 
-`Standard_B1s` (1 vCPU, 1 GiB) is $8.18/mo and also fine; `B1ls` (0.5 GiB) is
-cheaper but too small for `npm install` unless you add swap.
+A month is ~730 h, so the 750 free hours cover an always-on bot with room to
+spare — don't run two VMs on the same size, that splits the allowance.
+
+The `B1s` free allowance is 750 h *total* for that size family per month, not per
+VM: one VM only.
+
+The $100 credit is renewable each year while you can still verify student status.
 
 ## 1. Get the subscription
 
