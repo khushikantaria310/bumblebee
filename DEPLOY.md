@@ -23,6 +23,7 @@ plenty, and outbound access to `discord.com`, `gateway.discord.gg`,
 
 | Provider | Cost | Notes |
 | :--- | :--- | :--- |
+| Azure for Students | $100 credit / 12 mo, **no card** | Needs student verification. A small VM costs ~$10–12/mo, so one year's credit covers ~9 months. See [deploy/azure.md](deploy/azure.md). |
 | Oracle Cloud **Always Free** | $0 | Ampere A1 (1 OCPU / 6 GB) or Micro AMD. Signup asks for a card, but the free tier is not charged. |
 | Hetzner Cloud **CX22** | ~€3.79/mo | Simplest reliable choice, EU regions. |
 | DigitalOcean / Vultr | $4–6/mo | Any 512 MB–1 GB droplet works. |
