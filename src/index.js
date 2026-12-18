@@ -5,9 +5,11 @@ const { client } = require("./bot");
 const { startScheduler } = require("./scheduler");
 const { startKeepAlive } = require("./keepalive");
 
-for (const key of ["BOT_TOKEN", "SUPABASE_URL", "SUPABASE_ANON_KEY", "GUILD_ID", "BUMBLEBEE_CHANNEL_ID"]) {
+for (const key of ["BOT_TOKEN", "SUPABASE_URL", "SUPABASE_ANON_KEY"]) {
   if (!process.env[key]) console.error(`[startup] missing required env var: ${key}`);
 }
+if (!process.env.GUILD_IDS && !process.env.GUILD_ID) console.error("[startup] missing required env var: GUILD_IDS");
+if (!process.env.BUMBLEBEE_CHANNEL_IDS && !process.env.BUMBLEBEE_CHANNEL_ID) console.error("[startup] missing required env var: BUMBLEBEE_CHANNEL_IDS");
 
 startServer();
 startKeepAlive();

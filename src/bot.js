@@ -3,18 +3,6 @@ const {
   ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder
 } = require("discord.js");
 
-// Self-heal stale env values left in the Render dashboard (old test-server IDs).
-// Remove this block once Render's Environment tab has the correct values.
-const ENV_FIXES = {
-  GUILD_ID: { from: "1428008468757086280", to: "1422593925658579036" }, // Auswählen -> DevNation
-  BUMBLEBEE_CHANNEL_ID: { from: "1529421225950974032", to: "1570779887885754500" }, // Auswählen #bumblebee -> DevNation #bumblebee
-};
-for (const [key, { from, to }] of Object.entries(ENV_FIXES)) {
-  if (process.env[key] === from) {
-    console.warn(`Detected stale ${key}; overriding with ${to}`);
-    process.env[key] = to;
-  }
-}
 const { handleRegisterModal } = require("./commands/register");
 const { handleSolved } = require("./commands/solved");
 const { handleRating } = require("./commands/rating");
@@ -84,13 +72,25 @@ const COMMANDS = [
   },
 ];
 
-const BUMBLEBEE_CHANNEL_ID = process.env.BUMBLEBEE_CHANNEL_ID;
-if (!BUMBLEBEE_CHANNEL_ID) {
-  console.warn("BUMBLEBEE_CHANNEL_ID not set — bot will refuse commands in all channels");
+function parseIds(multiKey, singleKey) {
+  return (process.env[multiKey] || process.env[singleKey] || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+const GUILD_IDS = parseIds("GUILD_IDS", "GUILD_ID");
+const BUMBLEBEE_CHANNEL_IDS = parseIds("BUMBLEBEE_CHANNEL_IDS", "BUMBLEBEE_CHANNEL_ID");
+if (BUMBLEBEE_CHANNEL_IDS.length === 0) {
+  console.warn("BUMBLEBEE_CHANNEL_IDS not set — bot will refuse commands in all channels");
 }
 
 function isBumblebeeChannel(channelId) {
-  return channelId === BUMBLEBEE_CHANNEL_ID;
+  return BUMBLEBEE_CHANNEL_IDS.includes(channelId);
+}
+
+function getBumblebeeChannelIds() {
+  return BUMBLEBEE_CHANNEL_IDS;
 }
 
 let botReady = false;
@@ -118,11 +118,16 @@ async function startBot() {
   client.on("clientReady", async () => {
     console.log(`Logged in as ${client.user.tag}`);
     botState.lastReadyAt = new Date().toISOString();
+    // The gateway is ready to receive interactions as soon as clientReady
+    // fires. Do not hold this flag until command registration finishes:
+    // Discord can deliver an interaction during a slow/rate-limited REST
+    // registration request, and it must be acknowledged within three seconds.
+    botReady = true;
+    console.log("Bot ready for interactions");
+
     try {
       await new Promise(r => setTimeout(r, 2000));
       await registerCommands(token, client.user.id);
-      botReady = true;
-      console.log("Bot ready for interactions");
     } catch (e) {
       console.error("Startup error:", e.message);
     }
@@ -146,7 +151,7 @@ async function startBot() {
 
       if (interaction.isModalSubmit()) {
         if (interaction.customId === "register_modal") {
-          return handleRegisterModal(interaction);
+          return await handleRegisterModal(interaction);
         }
         return;
       }
@@ -154,9 +159,9 @@ async function startBot() {
       if (!interaction.isCommand()) return;
 
       if (!isBumblebeeChannel(interaction.channelId)) {
-        const content = BUMBLEBEE_CHANNEL_ID
-          ? `Commands only work in <#${BUMBLEBEE_CHANNEL_ID}>`
-          : "Bot not configured yet — tell an admin to set BUMBLEBEE_CHANNEL_ID.";
+        const content = BUMBLEBEE_CHANNEL_IDS.length
+          ? `Commands only work in ${BUMBLEBEE_CHANNEL_IDS.map((id) => `<#${id}>`).join(" and ")}`
+          : "Bot not configured yet — tell an admin to set BUMBLEBEE_CHANNEL_IDS.";
         return interaction.reply({ content, flags: MessageFlags.Ephemeral }).catch(() => {});
       }
 
@@ -180,19 +185,19 @@ async function startBot() {
           });
 
         case "solved":
-          return handleSolved(interaction);
+          return await handleSolved(interaction);
         case "rating":
-          return handleRating(interaction);
+          return await handleRating(interaction);
         case "leaderboard":
-          return handleLeaderboard(interaction);
+          return await handleLeaderboard(interaction);
         case "stats":
-          return handleStats(interaction);
+          return await handleStats(interaction);
         case "unregister":
-          return handleUnregister(interaction);
+          return await handleUnregister(interaction);
         case "admin-unregister":
-          return handleAdminUnregister(interaction);
+          return await handleAdminUnregister(interaction);
         case "contests":
-          return handleContests(interaction);
+          return await handleContests(interaction);
         case "help":
           const embed = new EmbedBuilder()
             .setTitle("Bumblebee Commands")
@@ -208,7 +213,7 @@ async function startBot() {
               "`/help` — This message"
             )
             .setColor(5814783);
-          return interaction.reply({ embeds: [embed] });
+          return await interaction.reply({ embeds: [embed] });
 
         default:
           return interaction.reply({
@@ -219,14 +224,30 @@ async function startBot() {
     } catch (e) {
       if (e.code === 10062 || e.rawError?.code === 10062) return;
       console.error("Interaction error:", e.message);
+      // Every interaction must be acknowledged, even when a command's
+      // database/API call fails before its own error handler runs.
+      try {
+        if (interaction.isRepliable() && !interaction.replied && !interaction.deferred) {
+          await interaction.reply({
+            content: "Something went wrong while processing that command. Please try again.",
+            flags: MessageFlags.Ephemeral,
+          });
+        } else if (interaction.isRepliable() && interaction.deferred) {
+          await interaction.editReply("Something went wrong while processing that command. Please try again.");
+        }
+      } catch (replyError) {
+        if (replyError.code !== 10062 && replyError.rawError?.code !== 10062) {
+          console.error("Interaction error reply failed:", replyError.message);
+        }
+      }
     }
   });
 
   client.on("error", (e) => console.error("[bot] client error:", e.message));
   client.on("warn", (msg) => console.warn("[bot] warn:", msg));
 
-  if (!process.env.GUILD_ID) {
-    console.error("[bot] GUILD_ID is not set — slash commands will NOT be registered");
+  if (GUILD_IDS.length === 0) {
+    console.error("[bot] GUILD_IDS is not set — slash commands will NOT be registered");
   }
 
   // Start the watchdog BEFORE the blocking login await — if login never
@@ -370,14 +391,14 @@ function getBotStatus() {
 }
 
 async function registerCommands(token, clientId) {
-  try {
-    const rest = new REST({ version: "10" }).setToken(token);
-    const guildId = process.env.GUILD_ID;
-    if (!guildId) return;
-    await rest.put(Routes.applicationGuildCommands(clientId, guildId), { body: COMMANDS });
-    console.log("Slash commands registered for guild");
-  } catch (e) {
-    console.error("Failed to register commands:", e.message);
+  const rest = new REST({ version: "10" }).setToken(token);
+  for (const guildId of GUILD_IDS) {
+    try {
+      await rest.put(Routes.applicationGuildCommands(clientId, guildId), { body: COMMANDS });
+      console.log(`Slash commands registered for guild ${guildId}`);
+    } catch (e) {
+      console.error(`Failed to register commands for guild ${guildId}:`, e.message);
+    }
   }
 }
 
@@ -427,4 +448,4 @@ async function handleContests(interaction) {
   }
 }
 
-module.exports = { startBot, sendReminder, client, isBotOnline, getBotStatus };
+module.exports = { startBot, sendReminder, client, isBotOnline, getBotStatus, getBumblebeeChannelIds };

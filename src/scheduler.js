@@ -2,18 +2,20 @@ const cron = require("node-cron");
 const { EmbedBuilder } = require("discord.js");
 const { fetchUpcoming, timeUntil, needsReminder, getSolvesSince } = require("./cf-api");
 const { isReminderSent, markReminderSent, getAllUsers } = require("./db");
-const { sendReminder, client } = require("./bot");
+const { sendReminder, client, getBumblebeeChannelIds } = require("./bot");
 const { runSolveAnnouncer } = require("./announce-solves");
 
 let scanning = false;
 
 async function postViaBot(content) {
-  const channelId = process.env.BUMBLEBEE_CHANNEL_ID;
-  if (!channelId) throw new Error("BUMBLEBEE_CHANNEL_ID not set");
+  const channelIds = getBumblebeeChannelIds();
+  if (channelIds.length === 0) throw new Error("BUMBLEBEE_CHANNEL_IDS not set");
   if (!client.isReady()) throw new Error("bot not ready");
-  const channel = client.channels.cache.get(channelId);
-  if (!channel) throw new Error(`channel ${channelId} not cached`);
-  await channel.send({ content });
+  for (const channelId of channelIds) {
+    const channel = client.channels.cache.get(channelId);
+    if (!channel) throw new Error(`channel ${channelId} not cached`);
+    await channel.send({ content });
+  }
 }
 
 async function pollSolves() {
@@ -43,24 +45,26 @@ async function weeklyRecap() {
   }
   rows.sort((a, b) => b.solves - a.solves);
 
-  const channelId = process.env.BUMBLEBEE_CHANNEL_ID;
-  if (!channelId || !client.isReady()) return;
-  const channel = client.channels.cache.get(channelId);
-  if (!channel) return;
+  if (!client.isReady()) return;
 
-  if (rows[0].solves > 0) {
-    const topCount = rows[0].solves;
-    const winners = rows.filter((r) => r.solves === topCount);
-    const names = winners
-      .map((r) => `**${r.cf_handle}** — ${r.solves} problem${r.solves === 1 ? "" : "s"} solved this week`)
-      .join("\n");
-    const embed = new EmbedBuilder()
-      .setTitle("🏆 Top Performer of the Week")
-      .setDescription(names)
-      .setColor(5814783);
-    await channel.send({ embeds: [embed] });
-  } else {
-    await channel.send({ content: "🏆 No activity this week — be the first to solve a problem!" });
+  for (const channelId of getBumblebeeChannelIds()) {
+    const channel = client.channels.cache.get(channelId);
+    if (!channel) continue;
+
+    if (rows[0].solves > 0) {
+      const topCount = rows[0].solves;
+      const winners = rows.filter((r) => r.solves === topCount);
+      const names = winners
+        .map((r) => `**${r.cf_handle}** — ${r.solves} problem${r.solves === 1 ? "" : "s"} solved this week`)
+        .join("\n");
+      const embed = new EmbedBuilder()
+        .setTitle("🏆 Top Performer of the Week")
+        .setDescription(names)
+        .setColor(5814783);
+      await channel.send({ embeds: [embed] });
+    } else {
+      await channel.send({ content: "🏆 No activity this week — be the first to solve a problem!" });
+    }
   }
   console.log("Weekly recap posted.");
 }
@@ -78,7 +82,9 @@ function startScheduler() {
           if (needsReminder(until, type)) {
             const alreadySent = await isReminderSent(id, type);
             if (!alreadySent) {
-              await sendReminder(process.env.BUMBLEBEE_CHANNEL_ID, c, type);
+              for (const channelId of getBumblebeeChannelIds()) {
+                await sendReminder(channelId, c, type);
+              }
               await markReminderSent(id, type);
               console.log(`Sent ${type} reminder for contest #${id}`);
             }
